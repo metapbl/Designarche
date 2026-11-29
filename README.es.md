@@ -29,7 +29,7 @@ Designarche es una skill para agentes de programación con IA. Cuando el agente 
 - **Auditar una pantalla existente.** El agente muestra cada hallazgo con su ubicación y un grado (`must-fix`, `should-fix`, `consider`), se detiene y cambia solo lo que tú apruebes.
 - **Comprobar el resultado.** Capturas de cada modo de color, contraste medido (WCAG 4.5:1 y 3:1) y la lista de comprobación de la plataforma. Una pantalla pasa cuando no queda ningún `must-fix`; las comprobaciones que no se pudieron ejecutar se informan, nunca se dan por buenas.
 - **Reglas para cuatro plataformas:** web, escritorio (Windows, macOS, Linux; cualquier toolkit), móvil (iOS, Android, Flutter, React Native) y terminal (CLI, TUI).
-- **Un tema listo para apps de escritorio en Python:** Graphite (oscuro) y Paper (claro) para PySide6.
+- **Un tema listo para apps de escritorio en Python:** Arche Light/Dark para PySide6, que toma los colores del sistema y respeta el alto contraste.
 
 Funciona con cualquier lenguaje o framework. La skill es Markdown simple más pequeños scripts de Python, sin hooks y sin nada que se ejecute por su cuenta.
 
@@ -69,7 +69,7 @@ Pide las cosas con tus propias palabras; el agente usa la skill según la petici
 - "Crea una ventana de ajustes para mi organizador de fotos en PySide6."
 - "Audita la página de viajes de esta app web en busca de AI slop."
 - "Revisa la salida de esta CLI por problemas de color y de texto de ayuda."
-- "Aplica el tema Graphite/Paper a esta app de PySide6."
+- "Aplica el tema Arche Light/Dark a esta app de PySide6."
 
 Si quieres que el agente no haga preguntas, dilo desde el principio ("hazlo y ya"); indicará en su primera línea lo que supuso.
 
@@ -95,19 +95,19 @@ Tras las correcciones, la comprobación tomó capturas en modo oscuro y claro y 
 
 ## El tema de PySide6
 
-Graphite (oscuro) y Paper (claro) es un tema para apps de escritorio con PySide6 y compilaciones con PyInstaller en Windows y macOS. Necesita Python 3.10+ y PySide6 6.8+. El generador copia en tu app un solo archivo de tema y una carpeta de iconos; nada más de este repositorio entra en la app.
+Arche Light/Dark es un tema para apps de escritorio con PySide6 y compilaciones con PyInstaller en Windows y macOS. No tiene colores fijos: los lee del sistema mientras la app se ejecuta, así que sigue el modo claro y oscuro, el color de énfasis y los temas de alto contraste, y mantiene el texto en 4.5:1. Necesita Python 3.10+ y PySide6 6.8+ (6.10+ para detectar el alto contraste). El generador copia en tu app un solo archivo de tema; nada más de este repositorio entra en la app.
 
-La galería de widgets del tema Graphite/Paper, claro a la izquierda y oscuro a la derecha.
+La galería de widgets de Arche Light/Dark en Windows 11, claro a la izquierda y oscuro a la derecha.
 
-| Paper (claro) | Graphite (oscuro) |
+| Claro | Oscuro |
 |---|---|
-| <img src="images/gallery-light-v2.png" alt="Galería de widgets con el tema claro Paper: botones por rol, campos de entrada, casillas, una lista, una tabla, deslizadores y los 22 nombres de color"> | <img src="images/gallery-dark-v2.png" alt="La misma galería de widgets con el tema oscuro Graphite"> |
+| <img src="images/gallery-light-v3.png" alt="Galería de widgets en modo claro con los colores del sistema: botones por rol, campos de entrada, casillas, una lista, una tabla, deslizadores y los nombres de color"> | <img src="images/gallery-dark-v3.png" alt="La misma galería de widgets en modo oscuro"> |
 
 ```bash
-python designarche/scripts/generate.py <app root> --theme ui/theme.py --icons assets/icons
+python designarche/scripts/generate.py <app root> --theme ui/theme.py
 ```
 
-Muestra la ruta del archivo de tema y la carpeta de iconos con el número de iconos copiados. Si alguno ya existe, enumera los archivos y se detiene; añade `--force` para sobrescribirlos.
+Muestra la ruta del archivo de tema. Si el archivo ya existe, se detiene; añade `--force` para sobrescribirlo.
 
 ```python
 from PySide6.QtWidgets import QApplication

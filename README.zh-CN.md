@@ -29,7 +29,7 @@ Designarche 是给 AI 编程助手用的技能。助手新建界面或修改已�
 - **审查已有界面。** 每个发现都带位置和等级（`must-fix`、`should-fix`、`consider`），列出后停下，只改你同意的项目。
 - **检查结果。** 每种配色模式的截图、实测对比度（WCAG 4.5:1 和 3:1）以及平台检查清单。没有剩余 `must-fix` 才算通过；没能运行的检查会如实说明，不会当作通过。
 - **四个平台的规则：** 网页、桌面（Windows、macOS、Linux，不限工具包）、移动端（iOS、Android、Flutter、React Native）和终端（CLI、TUI）。
-- **Python 桌面应用的现成主题：** 用于 PySide6 的 Graphite（深色）和 Paper（浅色）。
+- **Python 桌面应用的现成主题：** 用于 PySide6 的 Arche Light/Dark，颜色取自系统，并跟随高对比度。
 
 适用于任何语言或框架。技能只有普通的 Markdown 和几个小 Python 脚本，没有钩子，也没有会自行运行的东西。
 
@@ -69,7 +69,7 @@ Codex 请把 `~/.claude/skills` 换成 `~/.agents/skills`。之后新开一个�
 - "给我的 PySide6 照片整理工具做一个设置窗口。"
 - "审查这个网页应用的行程页面有没有 AI 套路。"
 - "检查这个命令行工具输出里的颜色和帮助文字问题。"
-- "给这个 PySide6 应用套上 Graphite/Paper 主题。"
+- "给这个 PySide6 应用套上 Arche Light/Dark 主题。"
 
 如果希望助手不提问直接做，一开始就说明（"直接做"）；它会在第一行说明自己做了哪些假设。
 
@@ -95,19 +95,19 @@ Codex 请把 `~/.claude/skills` 换成 `~/.agents/skills`。之后新开一个�
 
 ## PySide6 主题
 
-Graphite（深色）和 Paper（浅色）是给 Windows 和 macOS 上的 PySide6 桌面应用及 PyInstaller 构建用的主题，需要 Python 3.10+ 和 PySide6 6.8+。生成器只会把一个主题文件和一个图标文件夹放进你的应用，本仓库的其他内容都不会进入应用。
+Arche Light/Dark 是给 Windows 和 macOS 上的 PySide6 桌面应用及 PyInstaller 构建用的主题。它没有固定颜色，而是在运行时从系统读取，所以会跟随浅色和深色模式、强调色和高对比度主题，并让文字保持 4.5:1 的对比度。需要 Python 3.10+ 和 PySide6 6.8+（检测高对比度需要 6.10+）。生成器只会把一个主题文件放进你的应用，本仓库的其他内容都不会进入应用。
 
-Graphite/Paper 主题的控件展示，左边浅色，右边深色。
+Arche Light/Dark 在 Windows 11 上的控件展示，左边浅色，右边深色。
 
-| Paper（浅色） | Graphite（深色） |
+| 浅色 | 深色 |
 |---|---|
-| <img src="images/gallery-light-v2.png" alt="浅色 Paper 主题下的控件展示：按角色区分的按钮、输入框、复选框、列表、表格、滑块和 22 个颜色名"> | <img src="images/gallery-dark-v2.png" alt="同一组控件在深色 Graphite 主题下的样子"> |
+| <img src="images/gallery-light-v3.png" alt="使用系统颜色的浅色模式控件展示：按角色区分的按钮、输入框、复选框、列表、表格、滑块和颜色名"> | <img src="images/gallery-dark-v3.png" alt="同一组控件在深色模式下的样子"> |
 
 ```bash
-python designarche/scripts/generate.py <app root> --theme ui/theme.py --icons assets/icons
+python designarche/scripts/generate.py <app root> --theme ui/theme.py
 ```
 
-它会输出主题文件路径，以及图标文件夹和复制的图标数量。如果其中任一已存在，它会列出这些文件并停止；要覆盖请加 `--force`。
+它会输出主题文件路径。如果文件已存在，它会停止；要覆盖请加 `--force`。
 
 ```python
 from PySide6.QtWidgets import QApplication

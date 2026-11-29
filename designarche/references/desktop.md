@@ -1,6 +1,6 @@
 # Desktop apps (Windows, macOS, Linux)
 
-Read this for any desktop GUI, whatever the toolkit (Qt/PySide6, WinUI, WPF, AppKit/SwiftUI, GTK, Tauri, Electron). Use [slop-signs.md](slop-signs.md) as well. For the Graphite/Paper theme in PySide6, see [pyside6-theme.md](pyside6-theme.md).
+Read this for any desktop GUI, whatever the toolkit (Qt/PySide6, WinUI, WPF, AppKit/SwiftUI, GTK, Tauri, Electron). Use [slop-signs.md](slop-signs.md) as well. For the Arche Light/Dark theme in PySide6, see [pyside6-theme.md](pyside6-theme.md).
 
 On the desktop the strongest slop sign is a web page pretending to be an app: web habits in a window. The test for every choice is "what does the platform's own standard control do here?"
 
@@ -72,7 +72,7 @@ Generic look
 ## Check
 
 1. Screenshots of the main window and the key dialogs in every color mode the app supports.
-   - PySide6 with Graphite/Paper: the screenshot step in [pyside6-theme.md](pyside6-theme.md) (step 5).
+   - PySide6 with Arche Light/Dark: the screenshot step in [pyside6-theme.md](pyside6-theme.md) (step 5).
    - Other toolkits: the toolkit's own widget-grab or test screenshot feature, or the OS screenshot tool. If you cannot run the app, ask the user for screenshots of each mode.
 2. Contrast for each text role on each surface with `python scripts/contrast.py <text> <background>`.
 3. Keyboard pass: reach and use every control with Tab, Shift+Tab, Enter, Space and Esc; check menus and shortcuts.

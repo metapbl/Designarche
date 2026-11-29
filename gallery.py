@@ -77,7 +77,9 @@ class Gallery(QMainWindow):
         grid.addWidget(self._swatches(), 4, 1)
 
         theme.notifier.changed.connect(self._paint_swatches)
+        theme.notifier.changed.connect(self._sync_modes)
         self._paint_swatches()
+        self._sync_modes()
 
     def _mode_group(self, mode: str) -> QGroupBox:
         row = []
@@ -88,7 +90,17 @@ class Gallery(QMainWindow):
             radio.clicked.connect(lambda _checked, n=name: theme.apply_theme(QApplication.instance(), n))
             self._modes.addButton(radio)
             row.append(radio)
-        return _group("Theme (switch while running)", *row, layout=QHBoxLayout)
+        self._contrast_note = QLabel("High contrast is on. Change it in system settings.")
+        box = _group("Theme (switch while running)", *row, layout=QHBoxLayout)
+        box.layout().addWidget(self._contrast_note)
+        return box
+
+    def _sync_modes(self) -> None:
+        # 고대비에서는 OS 가 색을 정한다. 다크·라이트 선택을 끄고 이유를 보인다 (D062)
+        contrast = theme.high_contrast()
+        for radio in self._modes.buttons():
+            radio.setEnabled(not contrast)
+        self._contrast_note.setVisible(contrast)
 
     def _buttons(self) -> QGroupBox:
         tip = _button("secondary (tooltip)")

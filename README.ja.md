@@ -29,7 +29,7 @@ Designarche は AI コーディングエージェント向けのスキルです�
 - **既存の画面を監査する。** 見つけたものごとに場所と等級（`must-fix`、`should-fix`、`consider`）を付けて示し、止まって、ユーザーが選んだものだけを直します。
 - **結果を検査する。** カラーモードごとのスクリーンショット、実測したコントラスト（WCAG 4.5:1 と 3:1）、プラットフォームのチェックリスト。`must-fix` が残っていなければ合格です。実行できなかった検査はそう報告し、合格扱いにはしません。
 - **4 つのプラットフォームのルール：** Web、デスクトップ（Windows、macOS、Linux、ツールキットを問わず）、モバイル（iOS、Android、Flutter、React Native）、ターミナル（CLI、TUI）。
-- **Python デスクトップアプリ用のテーマ：** PySide6 向けの Graphite（ダーク）と Paper（ライト）。
+- **Python デスクトップアプリ用のテーマ：** PySide6 向けの Arche Light/Dark。色をシステムから取り、ハイコントラストに従います。
 
 どの言語やフレームワークでも使えます。スキルは普通の Markdown と小さな Python スクリプトだけで、フックも、勝手に動くものもありません。
 
@@ -69,7 +69,7 @@ Codex では `~/.claude/skills` の代わりに `~/.agents/skills` を使いま�
 - 「私の PySide6 写真整理ツールに設定ウィンドウを作って。」
 - 「この Web アプリの旅行ページに AI っぽさがないか監査して。」
 - 「この CLI の出力の色とヘルプ文の問題を検査して。」
-- 「この PySide6 アプリに Graphite/Paper テーマを適用して。」
+- 「この PySide6 アプリに Arche Light/Dark テーマを適用して。」
 
 質問なしですぐ作ってほしいときは、最初にそう伝えてください（「そのままやって」）。エージェントは最初の行で何を仮定したかを書きます。
 
@@ -95,19 +95,19 @@ Claude Code でこのスキルを使い、PySide6 の動画ダウンローダー
 
 ## PySide6 テーマ
 
-Graphite（ダーク）と Paper（ライト）は、Windows と macOS の PySide6 デスクトップアプリと PyInstaller ビルド向けのテーマです。Python 3.10 以上と PySide6 6.8 以上が必要です。ジェネレーターはテーマファイル 1 つとアイコンフォルダーだけをアプリに入れ、このリポジトリのほかのものはアプリに入りません。
+Arche Light/Dark は、Windows と macOS の PySide6 デスクトップアプリと PyInstaller ビルド向けのテーマです。固定の色を持たず、実行時にシステムから色を読むので、ライト・ダークモード、アクセントカラー、ハイコントラストテーマに従い、文字のコントラストを 4.5:1 に保ちます。Python 3.10 以上と PySide6 6.8 以上が必要です（ハイコントラストの検出は 6.10 以上）。ジェネレーターはテーマファイル 1 つだけをアプリに入れ、このリポジトリのほかのものはアプリに入りません。
 
-Graphite/Paper テーマのウィジェット一覧。左がライト、右がダークです。
+Windows 11 での Arche Light/Dark のウィジェット一覧。左がライト、右がダークです。
 
-| Paper（ライト） | Graphite（ダーク） |
+| ライト | ダーク |
 |---|---|
-| <img src="images/gallery-light-v2.png" alt="ライトの Paper テーマのウィジェット一覧：役割別のボタン、入力欄、チェックボックス、リスト、表、スライダー、22 の色名"> | <img src="images/gallery-dark-v2.png" alt="同じウィジェット一覧をダークの Graphite テーマで表示したもの"> |
+| <img src="images/gallery-light-v3.png" alt="システムの色を使ったライトモードのウィジェット一覧：役割別のボタン、入力欄、チェックボックス、リスト、表、スライダー、色名"> | <img src="images/gallery-dark-v3.png" alt="同じウィジェット一覧をダークモードで表示したもの"> |
 
 ```bash
-python designarche/scripts/generate.py <app root> --theme ui/theme.py --icons assets/icons
+python designarche/scripts/generate.py <app root> --theme ui/theme.py
 ```
 
-テーマファイルのパスと、コピーしたアイコン数つきのアイコンフォルダーを出力します。どちらかが既にあればそのファイルを一覧にして止まります。上書きするには `--force` を付けてください。
+テーマファイルのパスを出力します。ファイルが既にあれば止まります。上書きするには `--force` を付けてください。
 
 ```python
 from PySide6.QtWidgets import QApplication

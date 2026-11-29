@@ -29,7 +29,7 @@ Designarche는 AI 코딩 에이전트용 스킬입니다. 에이전트가 화면
 - **기존 화면 감사.** 찾은 것마다 위치와 등급(`must-fix`, `should-fix`, `consider`)을 붙여 보여 주고, 멈춘 뒤 사용자가 고른 것만 고칩니다.
 - **결과 검사.** 색 모드마다 스크린샷, 대비 측정(WCAG 4.5:1과 3:1), 플랫폼 체크리스트. `must-fix`가 하나도 남지 않으면 통과이고, 돌리지 못한 검사는 그렇다고 보고하며 통과로 치지 않습니다.
 - **네 플랫폼 규칙:** 웹, 데스크톱(Windows, macOS, Linux, 툴킷 무관), 모바일(iOS, Android, Flutter, React Native), 터미널(CLI, TUI).
-- **Python 데스크톱 앱용 테마:** PySide6용 Graphite(다크)와 Paper(라이트).
+- **Python 데스크톱 앱용 테마:** PySide6용 Arche Light/Dark. 색을 시스템에서 가져오고 고대비를 따릅니다.
 
 어떤 언어나 프레임워크에서도 씁니다. 스킬은 평범한 Markdown과 작은 Python 스크립트뿐이고, 훅도 없고 혼자 실행되는 것도 없습니다.
 
@@ -69,7 +69,7 @@ Codex는 `~/.claude/skills` 대신 `~/.agents/skills`를 씁니다. 설치한 �
 - "내 PySide6 사진 정리 도구에 설정 창 하나 만들어 줘."
 - "이 웹앱의 여행 페이지에 AI 슬롭이 있는지 감사해 줘."
 - "이 CLI 출력의 색과 도움말 문제를 검사해 줘."
-- "이 PySide6 앱에 Graphite/Paper 테마를 적용해 줘."
+- "이 PySide6 앱에 Arche Light/Dark 테마를 적용해 줘."
 
 질문 없이 바로 만들기를 원하면 처음에 그렇게 말하세요("그냥 해"). 에이전트가 첫 줄에 무엇을 가정했는지 밝힙니다.
 
@@ -95,19 +95,19 @@ Claude Code 에서 이 스킬로 PySide6 영상 다운로더 [AVD](https://githu
 
 ## PySide6 테마
 
-Graphite(다크)와 Paper(라이트)는 Windows와 macOS의 PySide6 데스크톱 앱과 PyInstaller 빌드용 테마입니다. Python 3.10 이상, PySide6 6.8 이상이 필요합니다. 생성기는 테마 파일 하나와 아이콘 폴더만 앱에 넣고, 이 저장소의 다른 것은 앱에 들어가지 않습니다.
+Arche Light/Dark는 Windows와 macOS의 PySide6 데스크톱 앱과 PyInstaller 빌드용 테마입니다. 고정된 색이 없고 실행 중에 시스템에서 색을 읽기 때문에 라이트·다크 모드, 강조색, 고대비 테마를 따르고 글자 대비는 4.5:1을 지킵니다. Python 3.10 이상, PySide6 6.8 이상이 필요합니다(고대비 감지는 6.10 이상). 생성기는 테마 파일 하나만 앱에 넣고, 이 저장소의 다른 것은 앱에 들어가지 않습니다.
 
-Graphite/Paper 테마의 위젯 갤러리입니다. 왼쪽이 라이트, 오른쪽이 다크입니다.
+Windows 11에서 본 Arche Light/Dark 위젯 갤러리입니다. 왼쪽이 라이트, 오른쪽이 다크입니다.
 
-| Paper (라이트) | Graphite (다크) |
+| 라이트 | 다크 |
 |---|---|
-| <img src="images/gallery-light-v2.png" alt="라이트 Paper 테마의 위젯 갤러리: 역할별 버튼, 입력창, 체크박스, 목록, 표, 슬라이더, 색 이름 22개"> | <img src="images/gallery-dark-v2.png" alt="같은 위젯 갤러리를 다크 Graphite 테마로 본 화면"> |
+| <img src="images/gallery-light-v3.png" alt="시스템 색을 쓴 라이트 모드의 위젯 갤러리: 역할별 버튼, 입력창, 체크박스, 목록, 표, 슬라이더, 색 이름"> | <img src="images/gallery-dark-v3.png" alt="같은 위젯 갤러리를 다크 모드로 본 화면"> |
 
 ```bash
-python designarche/scripts/generate.py <app root> --theme ui/theme.py --icons assets/icons
+python designarche/scripts/generate.py <app root> --theme ui/theme.py
 ```
 
-테마 파일 경로와, 복사한 아이콘 수를 붙인 아이콘 폴더를 출력합니다. 둘 중 하나라도 이미 있으면 그 파일들을 보이고 멈춥니다. 덮어쓰려면 `--force`를 붙이세요.
+테마 파일 경로를 출력합니다. 파일이 이미 있으면 멈춥니다. 덮어쓰려면 `--force`를 붙이세요.
 
 ```python
 from PySide6.QtWidgets import QApplication

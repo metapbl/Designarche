@@ -27,7 +27,7 @@ Designarche is a skill for AI coding agents. When the agent builds a screen or t
 - **Audit an existing screen.** The agent lists every finding with its location and a grade (`must-fix`, `should-fix`, `consider`), stops, and changes only what you approve.
 - **Check the result.** Screenshots of each color mode, measured contrast (WCAG 4.5:1 and 3:1) and the platform's checklist. A screen passes when no `must-fix` is left; checks that could not run are reported, never assumed.
 - **Rules for four platforms:** web, desktop (Windows, macOS, Linux; any toolkit), mobile (iOS, Android, Flutter, React Native) and terminal (CLI, TUI).
-- **A ready theme for Python desktop apps:** Graphite (dark) and Paper (light) for PySide6.
+- **A ready theme for Python desktop apps:** Arche Light/Dark for PySide6, which takes its colors from the system and follows high contrast.
 
 It works in any language or framework. The skill is plain Markdown plus small Python scripts, with no hooks and nothing that runs on its own.
 
@@ -67,7 +67,7 @@ Ask in your own words; the agent picks the skill up from the request. For exampl
 - "Build a settings window for my PySide6 photo organizer."
 - "Audit the trips page of this web app for AI slop."
 - "Check this CLI's output for color and help-text problems."
-- "Apply the Graphite/Paper theme to this PySide6 app."
+- "Apply the Arche Light/Dark theme to this PySide6 app."
 
 If you want the agent to skip its questions, say so up front ("just do it"); it will state what it assumed in its first line.
 
@@ -93,19 +93,19 @@ After the fixes, the check took dark and light screenshots and measured contrast
 
 ## The PySide6 theme
 
-Graphite (dark) and Paper (light) is a theme for PySide6 desktop apps and PyInstaller builds on Windows and macOS. It needs Python 3.10+ and PySide6 6.8+. The generator copies one theme file and an icon folder into your app; nothing else from this repository goes into the app.
+Arche Light/Dark is a theme for PySide6 desktop apps and PyInstaller builds on Windows and macOS. It has no fixed colors: it reads them from the system at runtime, so it follows light and dark mode, the accent color and high-contrast themes, and keeps text at 4.5:1. It needs Python 3.10+ and PySide6 6.8+ (6.10+ to detect high contrast). The generator copies one theme file into your app; nothing else from this repository goes into the app.
 
-The Graphite/Paper theme's widget gallery, light on the left and dark on the right.
+The Arche Light/Dark widget gallery on Windows 11, light on the left and dark on the right.
 
-| Paper (light) | Graphite (dark) |
+| Light | Dark |
 |---|---|
-| <img src="images/gallery-light-v2.png" alt="Widget gallery in the light Paper theme: buttons by role, inputs, check boxes, a list, a table, sliders and the 22 color names"> | <img src="images/gallery-dark-v2.png" alt="The same widget gallery in the dark Graphite theme"> |
+| <img src="images/gallery-light-v3.png" alt="Widget gallery in light mode with system colors: buttons by role, inputs, check boxes, a list, a table, sliders and the color names"> | <img src="images/gallery-dark-v3.png" alt="The same widget gallery in dark mode"> |
 
 ```bash
-python designarche/scripts/generate.py <app root> --theme ui/theme.py --icons assets/icons
+python designarche/scripts/generate.py <app root> --theme ui/theme.py
 ```
 
-It prints the theme file path and the icon folder with the number of icons copied. If either already exists, it lists the files and stops; add `--force` to overwrite them.
+It prints the theme file path. If the file already exists, it stops; add `--force` to overwrite it.
 
 ```python
 from PySide6.QtWidgets import QApplication
