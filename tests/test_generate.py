@@ -9,7 +9,7 @@ import pytest
 
 _REPO = Path(__file__).resolve().parent.parent
 _GENERATE = _REPO / "designarche" / "scripts" / "generate.py"
-_SOURCE = _REPO / "designarche" / "assets" / "graphite_paper"
+_SOURCE = _REPO / "designarche" / "assets" / "arche"
 _CHECK = """
 import json, sys
 from importlib import import_module
@@ -34,21 +34,20 @@ def generate(project: Path, *args: str) -> subprocess.CompletedProcess:
     )
 
 
-@pytest.mark.parametrize("args, module, theme_file, icons", [
-    ((), "ui.theme", "ui/theme.py", "assets/icons"),
-    (("--theme", "theme.py", "--icons", "icons"), "theme", "theme.py", "icons"),
-    (("--theme", "app/ui/theme.py", "--icons", "app/res"), "app.ui.theme", "app/ui/theme.py", "app/res"),
+@pytest.mark.parametrize("args, module, theme_file", [
+    ((), "ui.theme", "ui/theme.py"),
+    (("--theme", "theme.py"), "theme", "theme.py"),
+    (("--theme", "app/ui/theme.py"), "app.ui.theme", "app/ui/theme.py"),
 ])
-def test_generated_theme_works_alone(tmp_path, args, module, theme_file, icons):
+def test_generated_theme_works_alone(tmp_path, args, module, theme_file):
     project = tmp_path / "앱 폴더"
     assert generate(project, *args).returncode == 0
 
     files = {p.relative_to(project).as_posix() for p in project.rglob("*") if p.is_file()}
-    assert theme_file in files
-    assert {p for p in files if p != theme_file} == {f"{icons}/{s.name}" for s in (_SOURCE / "icons").iterdir()}
+    assert files == {theme_file}  # 아이콘은 테마가 실행 중 임시 폴더에 만든다 (D064)
 
     code = (project / theme_file).read_text(encoding="utf-8")
-    assert "graphite_paper" not in code
+    assert "arche" not in code  # 원본 폴더 이름. 머리 줄의 "Arche" 는 대문자
     assert "tokens.json" not in code
 
     # 원본 저장소를 볼 수 없는 위치에서 import 한다
@@ -67,7 +66,7 @@ def _files(root: Path) -> dict[str, bytes]:
 
 
 def test_output_matches_golden(tmp_path):
-    # 1.4.3 의 생성 결과를 고정한다. 옮기기·정리 뒤에도 앱에 생기는 파일은 같아야 한다 (PRD F4-2)
+    # 지금 버전의 생성 결과를 고정한다. 바뀌면 앱에 생기는 파일이 바뀐다는 뜻 (PRD F4-2, 2.0.0 부터 D062)
     assert generate(tmp_path).returncode == 0
     assert _files(tmp_path) == _files(_REPO / "tests" / "golden")
 

@@ -1,9 +1,9 @@
-# 색 원본, @이름, 대비, 전환, 아이콘.
+# 시스템 팔레트에서 읽은 색, @이름, 대비, 고대비, 전환, 아이콘.
 import re
 
 import pytest
-from PySide6.QtCore import Qt, QtMsgType, qInstallMessageHandler
-from PySide6.QtGui import QColor, QImage, QPalette
+from PySide6.QtCore import QEvent, Qt, QtMsgType, qInstallMessageHandler
+from PySide6.QtGui import QColor, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QApplication,
@@ -16,25 +16,59 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QRadioButton,
+    QStyle,
+    QStyleOptionButton,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
+from arche import theme
 from gallery import _ink
-from graphite_paper import theme
 
 MODES = ["dark", "light"]
-# 일반 글자로 쓰는 쌍. 기준 4.5 (WCAG AA 본문)
+# 1.4.3 의 색 이름. 앱 QSS 가 그대로 돌도록 2.0.0 도 모두 가진다 (D062)
+NAMES_143 = {
+    "base", "surface", "raised", "line", "line2", "btn", "btn2", "accent", "accent2", "on_accent", "text",
+    "text2", "muted", "faint", "danger", "success", "success2", "warn", "ext", "track", "sel", "on_strong",
+}
+# 일반 글자로 쓰는 쌍. 기준 4.5 (WCAG AA 본문). 위험 버튼 글자는 on_danger
 TEXT_PAIRS = [
     ("text", "base"), ("text", "surface"), ("text", "raised"), ("text", "sel"),
     ("text2", "base"), ("text2", "surface"), ("text2", "raised"), ("text2", "btn"), ("text2", "btn2"), ("text2", "sel"),
     ("muted", "base"), ("muted", "surface"), ("muted", "raised"),
-    ("accent", "base"), ("accent", "surface"),
-    ("on_accent", "accent"), ("on_accent", "accent2"), ("on_accent", "danger"),
+    ("accent", "base"), ("accent", "surface"), ("ext", "base"), ("ext", "surface"),
+    ("on_accent", "accent"), ("on_accent", "accent2"), ("on_danger", "danger"),
     ("danger", "base"), ("danger", "surface"),
 ]
+
+
+def _palette(window, text, base, button, highlight, highlighted_text, link, gray):
+    """가짜 시스템 팔레트. 테스트에서만 쓰는 값이고 테마는 이 값을 모른다."""
+    pal = QPalette()
+    role = QPalette.ColorRole
+    for r, value in (
+        (role.Window, window), (role.WindowText, text), (role.Base, base), (role.Text, text),
+        (role.Button, button), (role.ButtonText, text), (role.Highlight, highlight),
+        (role.HighlightedText, highlighted_text), (role.Link, link),
+    ):
+        pal.setColor(r, QColor(value))
+    for r in (role.WindowText, role.Text, role.ButtonText):
+        pal.setColor(QPalette.ColorGroup.Disabled, r, QColor(gray))
+    return pal
+
+
+# 여러 모양의 시스템 팔레트: 다크, 라이트, 거의 흰색·검정, 색이 있는 바탕
+SYSTEM_PALETTES = {
+    "dark": _palette("#1e1e1e", "#ffffff", "#2d2d2d", "#3c3c3c", "#0078d4", "#ffffff", "#0078d4", "#6d6d6d"),
+    "light": _palette("#f0f0f0", "#000000", "#ffffff", "#f0f0f0", "#0078d4", "#ffffff", "#0066cc", "#a0a0a0"),
+    "white": _palette("#ffffff", "#1d1d1f", "#ffffff", "#ffffff", "#b3d7ff", "#000000", "#0068da", "#bfbfbf"),
+    "black": _palette("#000000", "#e8e8e8", "#101010", "#202020", "#ffcc00", "#000000", "#ffcc00", "#555555"),
+    "violet": _palette("#3b2f5c", "#f0e6ff", "#2a2142", "#4a3d70", "#ff7a00", "#000000", "#ff9e40", "#8a7fa8"),
+}
+# 고대비 테마처럼 색 몇 개뿐인 팔레트
+CONTRAST_PALETTE = _palette("#202020", "#ffffff", "#202020", "#202020", "#8ee3f0", "#263b50", "#75e9fc", "#a6a6a6")
 
 
 def luminance(hex_color: str) -> float:
@@ -46,6 +80,16 @@ def luminance(hex_color: str) -> float:
 def contrast(a: str, b: str) -> float:
     hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
     return (hi + 0.05) / (lo + 0.05)
+
+
+def _platform_palette(app) -> QPalette:
+    """앱 팔레트를 비워 Qt 가 OS 에서 읽은 팔레트를 얻는다. 테마가 칠한 색은 지워진다."""
+    app.setPalette(QPalette())
+    return QPalette(app.palette())
+
+
+def _hex(pal: QPalette, r: QPalette.ColorRole) -> str:
+    return pal.color(r).name()
 
 
 @pytest.fixture
@@ -76,19 +120,18 @@ def _needs_color_scheme(app):
         pytest.skip(f"Qt platform '{app.platformName()}' has no system color scheme")
 
 
-def test_themes_have_same_22_names():
-    assert theme.TOKENS["dark"].keys() == theme.TOKENS["light"].keys()
-    assert len(theme.TOKENS["dark"]) == 22
-    assert theme.TOKENS.keys() == set(MODES)
+@pytest.mark.parametrize("contrast_on", [False, True])
+def test_derived_names_include_all_1_4_3_names(contrast_on):
+    assert theme.derive(SYSTEM_PALETTES["dark"], contrast_on).keys() >= NAMES_143 | {"on_danger"}
 
 
 def test_app_qss_names_are_defined():
     used = set(re.findall(r"@(\w+)", theme._APP_QSS))
-    assert used <= theme.TOKENS["dark"].keys()
+    assert used <= theme.derive(SYSTEM_PALETTES["dark"], False).keys()
 
 
 def test_qss_replaces_and_rejects_unknown_names(app):
-    assert theme.qss("color: @text;") == f"color: {theme.TOKENS['dark']['text']};"
+    assert theme.qss("color: @text;") == f"color: {theme.color('text')};"
     with pytest.raises(KeyError):
         theme.qss("color: @nope;")
 
@@ -110,44 +153,111 @@ def test_app_qss_parses_without_warning(app):
     assert not messages
 
 
-@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("name", SYSTEM_PALETTES)
+def test_roles_come_from_system_palette(name):
+    # F4-5: 바탕·글자·버튼은 시스템 팔레트 그대로 (D059)
+    pal = SYSTEM_PALETTES[name]
+    colors = theme.derive(pal, False)
+    role = QPalette.ColorRole
+    assert (colors["surface"], colors["base"], colors["text"], colors["btn"]) == (
+        _hex(pal, role.Window), _hex(pal, role.Base), _hex(pal, role.WindowText), _hex(pal, role.Button),
+    )
+
+
+@pytest.mark.parametrize("name", SYSTEM_PALETTES)
 @pytest.mark.parametrize("fg, bg", TEXT_PAIRS)
-def test_text_contrast(mode, fg, bg):
-    tokens = theme.TOKENS[mode]
-    assert contrast(tokens[fg], tokens[bg]) >= 4.5
+def test_text_contrast(name, fg, bg):
+    # F4-8: 어떤 시스템 바탕에서도 글자 쌍은 4.5:1 이상 (D060, D061)
+    colors = theme.derive(SYSTEM_PALETTES[name], False)
+    assert contrast(colors[fg], colors[bg]) >= 4.5
+
+
+@pytest.mark.parametrize("name", SYSTEM_PALETTES)
+def test_mid_tones_sit_between_background_and_text(name):
+    # 섞어 만든 중간 톤은 바탕과 글자 사이 밝기 (D060)
+    colors = theme.derive(SYSTEM_PALETTES[name], False)
+    lo, hi = sorted((luminance(colors["surface"]), luminance(colors["text"])))
+    for key in ("raised", "line", "line2", "muted", "text2"):
+        assert lo <= luminance(colors[key]) <= hi, key
+    assert contrast(colors["line2"], colors["surface"]) > contrast(colors["line"], colors["surface"])
+
+
+def test_high_contrast_uses_system_colors_without_blending():
+    # F4-7: 고대비는 섞지 않고 대비 조정도 하지 않는다 (D060, D061)
+    pal = CONTRAST_PALETTE
+    colors = theme.derive(pal, True)
+    role = QPalette.ColorRole
+    text, window = _hex(pal, role.WindowText), _hex(pal, role.Window)
+    assert {colors[k] for k in ("text", "text2", "muted", "line", "line2", "danger", "success", "success2", "warn")} == {text}
+    assert {colors[k] for k in ("surface", "raised", "base", "btn")} == {window}
+    assert (colors["accent"], colors["on_accent"], colors["sel"]) == (
+        _hex(pal, role.Highlight), _hex(pal, role.HighlightedText), _hex(pal, role.Highlight),
+    )
+    assert colors["ext"] == _hex(pal, role.Link)
+    assert colors["faint"] == pal.color(QPalette.ColorGroup.Disabled, role.WindowText).name()
+
+
+def test_applied_colors_follow_platform_palette(app):
+    # F4-5: 실제 플랫폼 팔레트에서 읽는다
+    theme.apply_theme(app, "system")
+    applied = {k: theme.color(k) for k in ("surface", "base", "text")}
+    pal = _platform_palette(app)
+    role = QPalette.ColorRole
+    assert applied == {"surface": _hex(pal, role.Window), "base": _hex(pal, role.Base), "text": _hex(pal, role.WindowText)}
 
 
 @pytest.mark.parametrize("mode", MODES)
-def test_faint_is_not_text_color(mode):
-    # README 규칙의 근거: faint 는 어느 배경에서도 4.5 미만
-    tokens = theme.TOKENS[mode]
-    assert all(contrast(tokens["faint"], tokens[bg]) < 4.5 for bg in ("base", "surface", "raised"))
+def test_fixed_mode_asks_the_os_for_that_scheme(app, mode):
+    # F4-6: dark·light 는 우리 색이 아니라 OS 의 그 모드 색 (D062)
+    _needs_color_scheme(app)
+    theme.apply_theme(app, mode)
+    applied = theme.color("surface")
+    pal = _platform_palette(app)
+    assert applied == _hex(pal, QPalette.ColorRole.Window)
+    assert theme.current() == mode
+    assert (luminance(applied) > 0.5) == (mode == "light")
 
 
-@pytest.mark.parametrize("mode, scheme, name", [
-    ("system", Qt.ColorScheme.Dark, "dark"),
-    ("system", Qt.ColorScheme.Light, "light"),
-    ("system", Qt.ColorScheme.Unknown, "dark"),
-    ("dark", Qt.ColorScheme.Light, "dark"),
-    ("light", Qt.ColorScheme.Dark, "light"),
-    ("이상한 값", Qt.ColorScheme.Light, "light"),
-])
-def test_resolve(mode, scheme, name):
-    assert theme.resolve(mode, scheme) == name
+def test_unknown_mode_acts_like_system(app):
+    theme.apply_theme(app, "system")
+    expected = theme.color("surface")
+    theme.apply_theme(app, "이상한 값")
+    assert theme.color("surface") == expected
+
+
+@pytest.mark.parametrize("mode", ["system", *MODES])
+def test_high_contrast_wins_over_mode(app, monkeypatch, mode):
+    # F4-7: 고대비가 켜지면 mode 와 관계없이 고대비 색. high_contrast() 로 앱에 알린다 (D062)
+    theme.apply_theme(app, "system")
+    system_scheme = app.styleHints().colorScheme()
+    monkeypatch.setattr(theme, "_contrast_requested", lambda _app: True)
+    theme.apply_theme(app, mode)
+    assert theme.high_contrast()
+    assert theme.color("line") == theme.color("text")
+    assert app.styleHints().colorScheme() == system_scheme  # 앱의 다크·라이트 요청을 거뒀다
+
+
+def test_high_contrast_off_restores_saved_mode(app, monkeypatch):
+    _needs_color_scheme(app)
+    monkeypatch.setattr(theme, "_contrast_requested", lambda _app: True)
+    theme.apply_theme(app, "light")
+    monkeypatch.setattr(theme, "_contrast_requested", lambda _app: False)
+    app.sendEvent(app, QEvent(QEvent.Type.ThemeChange))
+    assert not theme.high_contrast()
+    assert theme.current() == "light"
 
 
 def test_switch_repaints_and_notifies_once(app):
+    _needs_color_scheme(app)
     got = []
     slot = lambda: got.append(theme.current())
     theme.notifier.changed.connect(slot)
     try:
         theme.apply_theme(app, "light")
         assert got == ["light"]
-        assert theme.color("accent") == theme.TOKENS["light"]["accent"]
         window = app.palette().color(QPalette.ColorRole.Window).name()
-        assert window == theme.TOKENS["light"]["surface"]
-        assert "check_light.svg" in app.styleSheet()
-        theme.apply_theme(app, "light")  # 같은 테마면 다시 칠하지 않는다
+        assert window == theme.color("surface")
+        theme.apply_theme(app, "light")  # 같은 색이면 다시 칠하지 않는다
         assert got == ["light"]
     finally:
         theme.notifier.changed.disconnect(slot)
@@ -165,10 +275,21 @@ def test_system_mode_follows_color_scheme_signal(app):
     assert theme.current() == "dark"
 
 
-def test_fixed_mode_ignores_color_scheme_signal(app):
-    theme.apply_theme(app, "light")
-    app.styleHints().setColorScheme(Qt.ColorScheme.Dark)
-    assert theme.current() == "light"
+@pytest.mark.parametrize("contrast_on", [True, False])
+def test_system_change_event_repaints_and_notifies_once(app, monkeypatch, contrast_on):
+    # F4-9: 고대비 켜고 끄기·고대비 테마 바꾸기·강조색 변경은 ThemeChange 로 온다
+    monkeypatch.setattr(theme, "_contrast_requested", lambda _app: not contrast_on)
+    theme.apply_theme(app, "dark")
+    got = []
+    slot = lambda: got.append(theme.high_contrast())
+    theme.notifier.changed.connect(slot)
+    try:
+        monkeypatch.setattr(theme, "_contrast_requested", lambda _app: contrast_on)
+        app.sendEvent(app, QEvent(QEvent.Type.ThemeChange))
+        app.sendEvent(app, QEvent(QEvent.Type.ThemeChange))  # 바뀐 게 없으면 다시 알리지 않는다
+        assert got == [contrast_on]
+    finally:
+        theme.notifier.changed.disconnect(slot)
 
 
 def test_title_bar_scheme_is_requested(app):
@@ -177,33 +298,36 @@ def test_title_bar_scheme_is_requested(app):
     assert app.styleHints().colorScheme() == Qt.ColorScheme.Light
 
 
-@pytest.mark.parametrize("mode", MODES)
-@pytest.mark.parametrize("kind", ["check", "radio", "up", "down"])
-def test_icons_load(mode, kind):
-    assert not QImage(str(theme.icon_path(kind, mode))).isNull()
+def _indicator_colors(widget) -> set[str]:
+    """체크·라디오 표시 칸 안의 픽셀 색. 바탕과 on_accent 가 같은 색일 수 있어 칸 안만 본다."""
+    option = QStyleOptionButton()
+    widget.initStyleOption(option)
+    element = QStyle.SubElement.SE_CheckBoxIndicator if isinstance(widget, QCheckBox) else QStyle.SubElement.SE_RadioButtonIndicator
+    rect = widget.style().subElementRect(element, option, widget)
+    image = widget.grab().toImage()
+    return {image.pixelColor(x, y).name() for x in range(rect.left(), rect.right()) for y in range(rect.top(), rect.bottom())}
 
 
 @pytest.mark.parametrize("mode", MODES)
-def test_icon_colors_are_tokens(mode):
-    tokens = theme.TOKENS[mode]
-    for kind, names in (("check", ["on_accent"]), ("radio", ["accent", "on_accent"]), ("up", ["text2"]), ("down", ["text2"])):
-        found = set(re.findall(r"#[0-9a-fA-F]{6}", theme.icon_path(kind, mode).read_text(encoding="utf-8")))
-        assert found == {tokens[n] for n in names}, kind
-
-
-@pytest.mark.parametrize("mode", MODES)
-def test_check_icon_is_drawn_in_stylesheet(app, mode):
-    # 경로에 공백이 있어도 url("...") 이 읽히는지: 체크 표시 색이 실제로 칠해져야 한다
+@pytest.mark.parametrize("make", [QCheckBox, QRadioButton])
+def test_indicator_icon_uses_current_colors(app, mode, make):
+    # 체크·라디오 표시가 지금 색(accent 바탕 위 on_accent)으로 실제로 칠해진다. 경로에 공백이 있어도 (D064)
     theme.apply_theme(app, mode)
-    box = QCheckBox()
+    box = make()
     box.setChecked(True)
     box.adjustSize()
-    image = box.grab().toImage()
-    mark = QColor(theme.color("on_accent")).rgb()
-    assert any(
-        image.pixel(x, y) == mark
-        for x in range(image.width()) for y in range(image.height())
-    )
+    colors = _indicator_colors(box)
+    assert {theme.color("accent"), theme.color("on_accent")} <= colors
+
+
+def test_icon_files_follow_color_changes(app):
+    _needs_color_scheme(app)
+    theme.apply_theme(app, "dark")
+    dark = theme.icon_path("check")
+    theme.apply_theme(app, "light")
+    light = theme.icon_path("check")
+    assert dark != light  # 색마다 다른 파일: Qt 이미지 캐시가 옛 색을 보여 주지 않게
+    assert theme.color("on_accent") in light.read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize("mode", MODES)
@@ -218,12 +342,12 @@ def test_button_roles_differ(app, mode):
         btn.resize(60, 30)
         image = btn.grab().toImage()
         colors[role if enabled else "disabled"] = (image.pixelColor(30, 0).name(), image.pixelColor(30, 4).name())
-    t = theme.TOKENS[mode]
+    c = theme.color
     assert colors == {
-        "primary": (t["accent"], t["accent"]),
-        "secondary": (t["muted"], t["surface"]),
-        "danger": (t["danger"], t["danger"]),
-        "disabled": (t["line"], t["raised"]),
+        "primary": (c("accent"), c("accent")),
+        "secondary": (c("muted"), c("surface")),
+        "danger": (c("danger"), c("danger")),
+        "disabled": (c("line"), c("raised")),
     }
 
 
@@ -243,7 +367,7 @@ def test_focus_ring_is_two_pixels_and_keeps_size(app, mode, role, ring):
     focused.setFocus()
     app.processEvents()
     image = focused.grab().toImage()
-    ring_color = theme.TOKENS[mode][ring]
+    ring_color = theme.color(ring)
     assert focused.hasFocus()
     assert (image.pixelColor(30, 0).name(), image.pixelColor(30, 1).name()) == (ring_color, ring_color)
     assert focused.size() == other.size()
@@ -372,7 +496,7 @@ def test_checked_toggle_button_is_filled(app, mode):
     off = btn.grab().toImage().pixelColor(30, 4).name()
     btn.setChecked(True)
     on = btn.grab().toImage().pixelColor(30, 4).name()
-    assert (off, on) == (theme.TOKENS[mode]["surface"], theme.TOKENS[mode]["accent"])
+    assert (off, on) == (theme.color("surface"), theme.color("accent"))
 
 
 @pytest.mark.parametrize("own_style, height", [("", 22), ("QListWidget::item { height: 36px; }", 36)])
@@ -407,6 +531,7 @@ def test_tree_rows_filled_before_layout_use_style_height(app):
     assert second.y() - first.y() == first.height() == 22
 
 
-@pytest.mark.parametrize("mode", MODES)
-def test_gallery_swatch_names_are_readable(mode):
-    assert all(contrast(_ink(value), value) >= 4.5 for value in theme.TOKENS[mode].values())
+@pytest.mark.parametrize("name", SYSTEM_PALETTES)
+def test_gallery_swatch_names_are_readable(name):
+    colors = theme.derive(SYSTEM_PALETTES[name], False)
+    assert all(contrast(_ink(value), value) >= 4.5 for value in colors.values())

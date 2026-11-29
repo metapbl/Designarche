@@ -4,7 +4,7 @@ Applies or updates the Graphite (dark) / Paper (light) theme in a PySide6 deskto
 
 The app gets only one theme file (default `ui/theme.py`) and one icon folder (default `assets/icons/`). Nothing in the app names this skill or its source folder, so the files read as part of the app.
 
-Paths below are relative to this skill folder: the generator is `scripts/generate.py`, the theme source is `assets/graphite_paper/`. Write `<skill>` for this skill folder's absolute path when you run a command from the app.
+Paths below are relative to this skill folder: the generator is `scripts/generate.py`, the theme source is `assets/arche/`. Write `<skill>` for this skill folder's absolute path when you run a command from the app.
 
 Targets: Python 3.10 or later, PySide6 6.8 or later. If the app uses another GUI toolkit, stop and tell the user. If a low PySide6 pin has to be raised, ask before raising it.
 
@@ -110,7 +110,7 @@ Done when: you report the results as printed.
 
 ## Update
 
-1. Compare the version in the theme file's header with `__version__` in `assets/graphite_paper/__init__.py`. If they match, stop.
+1. Compare the version in the theme file's header with `__version__` in `assets/arche/__init__.py`. If they match, stop.
 2. Generate the new version into an empty temporary folder with the app's `--theme` and `--icons`, and compare it with the app's files. The difference mixes changes in the theme with edits made in the app; if the skill came from a git repository, read its history alongside. Tell the user about direct edits in the app, and move app-specific rules into window QSS.
 3. Generate again at the app root with `--force`.
 4. Run steps 5 and 6.

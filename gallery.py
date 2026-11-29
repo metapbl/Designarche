@@ -32,9 +32,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-# 테마 원본은 스킬 폴더 안에 있다 (designarche/assets/graphite_paper)
+# 테마 원본은 스킬 폴더 안에 있다 (designarche/assets/arche)
 sys.path.insert(0, str(Path(__file__).resolve().parent / "designarche" / "assets"))
-from graphite_paper import theme
+from arche import theme
 
 
 def _ink(background: str) -> str:
@@ -63,7 +63,7 @@ def _group(title: str, *widgets: QWidget, layout=QVBoxLayout) -> QGroupBox:
 class Gallery(QMainWindow):
     def __init__(self, mode: str):
         super().__init__()
-        self.setWindowTitle("Graphite / Paper gallery")
+        self.setWindowTitle("Arche Light / Dark gallery")
         root = QWidget()
         self.setCentralWidget(root)
         grid = QGridLayout(root)
@@ -170,11 +170,12 @@ class Gallery(QMainWindow):
         return _group("List, table, scroll bars", items, table)
 
     def _swatches(self) -> QGroupBox:
-        box = QGroupBox("22 color names")
+        names = list(theme._current)  # 갤러리는 이 저장소의 확인용이라 테마 안의 색 표를 직접 읽는다
+        box = QGroupBox(f"{len(names)} color names")
         grid = QGridLayout(box)
         grid.setSpacing(2)
         self._swatch_labels = {}
-        for i, name in enumerate(theme.TOKENS["dark"]):
+        for i, name in enumerate(names):
             label = QLabel(name)
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             label.setMinimumHeight(24)
