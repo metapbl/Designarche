@@ -136,7 +136,10 @@ def _ink(background: str, candidates: list[str]) -> str:
 def derive(palette: QPalette, contrast: bool) -> dict[str, str]:
     """시스템 팔레트에서 색 이름 전부를 만든다. 색 값은 팔레트와 TOKENS(의미 색 기준값)에서만 온다."""
     role = QPalette.ColorRole
-    get = lambda r: palette.color(r).name()
+
+    def get(r: QPalette.ColorRole) -> str:
+        return palette.color(r).name()
+
     surface, base, text, button = get(role.Window), get(role.Base), get(role.WindowText), get(role.Button)
     highlight, on_highlight, link = get(role.Highlight), get(role.HighlightedText), get(role.Link)
     faint = palette.color(QPalette.ColorGroup.Disabled, role.WindowText).name()

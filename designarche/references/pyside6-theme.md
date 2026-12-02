@@ -95,6 +95,8 @@ Open the PNGs and look at both themes: the check marks, text against its backgro
 
 The screenshot covers the main window only. Dialogs, menus and the title bar are not captured.
 
+Capture a window that is shown and active, as the code above does. A window grabbed off screen (for example with `WA_DontShowOnScreen`) paints as inactive, so its menu bar text comes out in the disabled gray.
+
 On Windows, also turn on a high-contrast theme (Settings > Accessibility > Contrast themes, for example Aquatic and Desert) and look at the running app: backgrounds and text use the contrast colors and the app's dark/light choice is disabled. The screenshot code cannot switch high contrast, so ask the user to do it if you cannot.
 
 When done, remove the temporary code and **build again**, or the shipped build keeps it.
@@ -150,6 +152,7 @@ If you change the role after the button is shown, also call `btn.style().unpolis
 - Keyboard focus shows as a 2 px ring (`accent` on default buttons, check boxes and radio buttons; `on_accent` or `on_danger` on filled buttons). Padding shrinks by the same amount, so the button keeps its size.
 - Buttons, check boxes and radio buttons take focus from Tab only, as on Windows 11 (`apply_theme` changes Qt's default `StrongFocus` to `TabFocus`), so a clicked button keeps no ring. A button that must take focus on click sets a policy other than `StrongFocus` itself, such as `ClickFocus`.
 - Outside dialogs, a focused `QPushButton` also presses on Enter (Qt's default is Space only). Inside dialogs Qt's default-button and `autoDefault` rules apply unchanged.
+- Buttons are drawn on `surface`, so place them on `surface` too. On a card painted `base` (white in light mode) an enabled button reads as a gray fill, which looks disabled. The system decides which of the two is darker: on Windows dark `surface` is darker than `base`, so do not assume `base` is the darker or lighter one.
 - A window's style sheet beats the application style sheet regardless of selector specificity. Restyling `QPushButton` in window QSS also overrides the role buttons, so leave button shapes to the shared style.
 
 ## Color names

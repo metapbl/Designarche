@@ -81,6 +81,16 @@ def test_generated_theme_type_checks(tmp_path):
     assert result.returncode == 0, result.stdout
 
 
+def test_generated_theme_passes_strict_lint(tmp_path):
+    # 앱 린트가 이 저장소보다 엄격해도(E7·E9·F) 생성 파일 때문에 깨지지 않게. CastPlayer 에서 E731 (2.0.3)
+    assert generate(tmp_path).returncode == 0
+    result = subprocess.run(
+        [sys.executable, "-m", "ruff", "check", "--isolated", "--select", "E7,E9,F", str(tmp_path / "ui" / "theme.py")],
+        check=False, capture_output=True, text=True, encoding="utf-8",
+    )
+    assert result.returncode == 0, result.stdout
+
+
 def test_existing_files_stop_without_force(tmp_path):
     theme_file = tmp_path / "ui" / "theme.py"
     theme_file.parent.mkdir()
