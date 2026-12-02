@@ -37,7 +37,7 @@ theme.apply_theme(app, mode)  # "system" / "dark" / "light"
 
 - Remove `app.setStyle(...)`, hand-made `QPalette`s and any app-wide `app.setStyleSheet`; they fight the module. Move app-specific rules into the window's own QSS.
 - If the app has a settings store, save `mode` there (see **Settings**). If not, fix it to `"system"` and tell the user.
-- `theme.color()` and `theme.qss()` have no colors before `apply_theme` runs and raise `KeyError`. Tests that build windows need it too: give them one helper that creates the `QApplication` and calls `apply_theme`.
+- `theme.color()` and `theme.qss()` have no colors before `apply_theme` runs and raise `KeyError`. Tests that build windows need it too: give them one helper that creates the `QApplication` and calls `apply_theme`. A test that builds windows in a child process needs the same call inside that process.
 
 Done when: the app starts and the console shows no `Could not parse stylesheet` warning.
 
@@ -107,7 +107,7 @@ Done when: you have looked at both PNGs from both the source and the build and s
 
 Run the project's tests and linter. Tests that asserted color strings switch to `theme.color(...)`.
 
-Under `QT_QPA_PLATFORM=offscreen` (common in CI) the platform has no color scheme, so `apply_theme(app, "dark")` does not change the palette and `theme.current()` stays whatever the platform gives. Do not assert `current()` after a mode switch there; assert the mode your code passed to `apply_theme`.
+Under `QT_QPA_PLATFORM=offscreen` (common in CI) the platform has no color scheme, so `apply_theme(app, "dark")` does not change the palette and `theme.current()` stays whatever the platform gives. Do not assert `current()` after a mode switch there; assert the mode your code passed to `apply_theme`. For the same reason, screenshots meant to show dark and light (for example in a README) must be drawn on the real Windows or macOS platform, not offscreen; they then carry that machine's accent color.
 
 Done when: you report the results as printed.
 
