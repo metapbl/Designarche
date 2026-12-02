@@ -37,6 +37,7 @@ theme.apply_theme(app, mode)  # "system" / "dark" / "light"
 
 - Remove `app.setStyle(...)`, hand-made `QPalette`s and any app-wide `app.setStyleSheet`; they fight the module. Move app-specific rules into the window's own QSS.
 - If the app has a settings store, save `mode` there (see **Settings**). If not, fix it to `"system"` and tell the user.
+- `theme.color()` and `theme.qss()` have no colors before `apply_theme` runs and raise `KeyError`. Tests that build windows need it too: give them one helper that creates the `QApplication` and calls `apply_theme`.
 
 Done when: the app starts and the console shows no `Could not parse stylesheet` warning.
 
@@ -104,6 +105,8 @@ Done when: you have looked at both PNGs from both the source and the build and s
 
 Run the project's tests and linter. Tests that asserted color strings switch to `theme.color(...)`.
 
+Under `QT_QPA_PLATFORM=offscreen` (common in CI) the platform has no color scheme, so `apply_theme(app, "dark")` does not change the palette and `theme.current()` stays whatever the platform gives. Do not assert `current()` after a mode switch there; assert the mode your code passed to `apply_theme`.
+
 Done when: you report the results as printed.
 
 ## Update
@@ -111,7 +114,7 @@ Done when: you report the results as printed.
 1. Compare the version in the theme file's header with `__version__` in `assets/arche/__init__.py`. If they match, stop.
 2. Generate the new version into an empty temporary folder with the app's `--theme`, and compare it with the app's theme file. The difference mixes changes in the theme with edits made in the app; if the skill came from a git repository, read its history alongside. Tell the user about direct edits in the app, and move app-specific rules into window QSS.
 3. Generate again at the app root with `--force`.
-4. From 1.x (Graphite/Paper) to 2.x: the generator no longer takes `--icons`; delete the old icon folder and its spec line (step 4). Color names stay the same, so window QSS keeps working; colors now come from the system, so expect the screens to look different. Add the high-contrast handling in **Settings**.
+4. From 1.x (Graphite/Paper) to 2.x: the generator no longer takes `--icons`; delete the old icon folder and its spec line (step 4), and every other place that names it: package data in `pyproject.toml`, `setup.cfg` or `MANIFEST.in`, and license or third-party notices (which also carry the old theme name). Color names stay the same, so window QSS keeps working; colors now come from the system, so expect the screens to look different. Add the high-contrast handling in **Settings**.
 5. Run steps 5 and 6.
 
 Done when: the header version matches the source, no old icon folder is left, and steps 5 and 6 are done.
@@ -198,4 +201,14 @@ def sync_mode_choice() -> None:  # connect to theme.notifier.changed and call on
     for radio in mode_radios:
         radio.setEnabled(not theme.high_contrast())
     contrast_note.setVisible(theme.high_contrast())  # e.g. "High contrast is on. Change it in system settings."
+```
+
+When the choice is a menu of checkable actions in a `QActionGroup`, disable the group and show the reason as a disabled action at the top:
+
+```python
+def sync_mode_choice() -> None:
+    on = theme.high_contrast()
+    mode_group.setEnabled(not on)
+    contrast_note_action.setVisible(on)  # a disabled QAction above the mode actions
+    contrast_note_separator.setVisible(on)
 ```

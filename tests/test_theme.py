@@ -3,7 +3,7 @@ import re
 
 import pytest
 from PySide6.QtCore import QEvent, Qt, QtMsgType, qInstallMessageHandler
-from PySide6.QtGui import QColor, QPalette
+from PySide6.QtGui import QActionGroup, QColor, QPalette
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QApplication,
@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QMainWindow,
+    QMenu,
     QProgressBar,
     QPushButton,
     QRadioButton,
@@ -318,6 +319,44 @@ def test_indicator_icon_uses_current_colors(app, mode, make):
     box.adjustSize()
     colors = _indicator_colors(box)
     assert {theme.color("accent"), theme.color("on_accent")} <= colors
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("exclusive", [False, True])
+def test_menu_indicator_uses_current_colors(app, mode, exclusive):
+    # 메뉴의 체크 항목: 꺼진 칸 테두리가 메뉴 바탕과 3:1 이상, 켜진 칸은 accent 위 on_accent. 다크에서 빈 칸이 바탕에 묻히던 문제
+    theme.apply_theme(app, mode)
+    menu = QMenu()
+    group = QActionGroup(menu)
+    group.setExclusive(exclusive)
+    for checked in (False, True):
+        action = menu.addAction("item")
+        action.setCheckable(True)
+        action.setChecked(checked)
+        group.addAction(action)
+    menu.adjustSize()
+    image = menu.grab().toImage()
+    half = image.height() // 2
+    left = [image.pixelColor(x, y).name() for x in range(30) for y in range(half)]
+    right = {image.pixelColor(x, y).name() for x in range(30) for y in range(half, image.height())}
+    background = max(set(left), key=left.count)
+    assert max(theme._ratio(c, background) for c in left) >= 3  # 둥근 테두리는 안티에일리어싱이라 정확한 색 대신 대비로
+    assert {theme.color("accent"), theme.color("on_accent")} <= right
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_menu_hover_row_is_highlighted(app, mode):
+    # 메뉴 항목 규칙을 넣으면 Qt 기본 선택 칠이 사라지므로 선택 행은 sel 로 칠해야 한다
+    theme.apply_theme(app, mode)
+    menu = QMenu()
+    action = menu.addAction("item")
+    menu.popup(menu.pos())
+    menu.setActiveAction(action)
+    QApplication.processEvents()
+    image = menu.grab().toImage()
+    row = {image.pixelColor(x, image.height() // 2).name() for x in range(image.width())}
+    menu.close()
+    assert theme.color("sel") in row
 
 
 def test_icon_files_follow_color_changes(app):
