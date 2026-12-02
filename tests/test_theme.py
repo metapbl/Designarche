@@ -321,27 +321,56 @@ def test_indicator_icon_uses_current_colors(app, mode, make):
     assert {theme.color("accent"), theme.color("on_accent")} <= colors
 
 
-@pytest.mark.parametrize("mode", MODES)
-@pytest.mark.parametrize("exclusive", [False, True])
-def test_menu_indicator_uses_current_colors(app, mode, exclusive):
-    # 메뉴의 체크 항목: 꺼진 칸 테두리가 메뉴 바탕과 3:1 이상, 켜진 칸은 accent 위 on_accent. 다크에서 빈 칸이 바탕에 묻히던 문제
-    theme.apply_theme(app, mode)
+def _menu_indicator(mode, exclusive, checked, enabled=True, selected=False) -> list[str]:
+    """메뉴 항목 하나의 체크 칸 자리(왼쪽 30px, 메뉴 테두리 제외) 픽셀 색."""
     menu = QMenu()
     group = QActionGroup(menu)
     group.setExclusive(exclusive)
-    for checked in (False, True):
-        action = menu.addAction("item")
-        action.setCheckable(True)
-        action.setChecked(checked)
-        group.addAction(action)
+    action = menu.addAction("item")
+    action.setCheckable(True)
+    action.setChecked(checked)
+    action.setEnabled(enabled)
+    group.addAction(action)
     menu.adjustSize()
+    if selected:
+        menu.popup(menu.pos())
+        menu.setActiveAction(action)
+        QApplication.processEvents()
     image = menu.grab().toImage()
-    half = image.height() // 2
-    left = [image.pixelColor(x, y).name() for x in range(30) for y in range(half)]
-    right = {image.pixelColor(x, y).name() for x in range(30) for y in range(half, image.height())}
-    background = max(set(left), key=left.count)
-    assert max(theme._ratio(c, background) for c in left) >= 3  # 둥근 테두리는 안티에일리어싱이라 정확한 색 대신 대비로
-    assert {theme.color("accent"), theme.color("on_accent")} <= right
+    menu.close()
+    return [image.pixelColor(x, y).name() for x in range(3, 30) for y in range(3, image.height() - 3)]
+
+
+def _contrast(colors: list[str]) -> float:
+    background = max(set(colors), key=colors.count)
+    return max(theme._ratio(c, background) for c in colors)  # 둥근 모양은 안티에일리어싱이라 정확한 색 대신 대비로
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_menu_check_item_shows_box(app, mode):
+    # 체크 항목: 꺼진 칸 테두리가 메뉴 바탕과 3:1 이상, 켜진 칸은 accent 위 on_accent. 다크에서 빈 칸이 바탕에 묻히던 문제 (2.0.1)
+    theme.apply_theme(app, mode)
+    assert _contrast(_menu_indicator(mode, False, False)) >= 3
+    assert {theme.color("accent"), theme.color("on_accent")} <= set(_menu_indicator(mode, False, True))
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("selected", [False, True])
+def test_menu_exclusive_item_shows_dot_only(app, mode, selected):
+    # 배타 항목(테마·언어 고르기): Windows 11 메뉴처럼 골라진 항목에 점만, 안 골라진 항목엔 아무것도 없음 (2.0.2)
+    theme.apply_theme(app, mode)
+    assert len(set(_menu_indicator(mode, True, False, selected=selected))) == 1
+    dot = _menu_indicator(mode, True, True, selected=selected)
+    assert _contrast(dot) >= 3
+    assert theme.color("accent") not in dot
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_menu_exclusive_dot_shows_when_disabled(app, mode):
+    # 고대비 때 앱이 테마 항목을 끄므로 꺼진 항목에서도 점이 보여야 한다 (비활성 글자색)
+    theme.apply_theme(app, mode)
+    assert len(set(_menu_indicator(mode, True, False, enabled=False))) == 1
+    assert len(set(_menu_indicator(mode, True, True, enabled=False))) > 1
 
 
 @pytest.mark.parametrize("mode", MODES)
