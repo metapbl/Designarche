@@ -378,13 +378,10 @@ def test_menu_hover_row_is_highlighted(app, mode):
     # 메뉴 항목 규칙을 넣으면 Qt 기본 선택 칠이 사라지므로 선택 행은 sel 로 칠해야 한다
     theme.apply_theme(app, mode)
     menu = QMenu()
-    action = menu.addAction("item")
-    menu.popup(menu.pos())
-    menu.setActiveAction(action)
-    QApplication.processEvents()
+    menu.setActiveAction(menu.addAction("item"))
+    # 화면에 띄우지 않고 그린다: 띄우면 실제 마우스·창 상태에 따라 가끔 실패했다
     image = menu.grab().toImage()
     row = {image.pixelColor(x, image.height() // 2).name() for x in range(image.width())}
-    menu.close()
     assert theme.color("sel") in row
 
 
