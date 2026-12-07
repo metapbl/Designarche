@@ -17,7 +17,7 @@ def test_copied_skill_folder_generates_same_theme(tmp_path):
     app = tmp_path / "app"
 
     result = subprocess.run(
-        [sys.executable, "-I", str(skill / "scripts" / "generate.py"), str(app)],
+        [sys.executable, "-I", str(skill / "scripts" / "generate.py"), str(app), "--theme", "ui/theme.py", "--rust", "src/theme.rs"],
         check=False, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8",
     )
 

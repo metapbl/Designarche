@@ -66,8 +66,8 @@ def _files(root: Path) -> dict[str, bytes]:
 
 
 def test_output_matches_golden(tmp_path):
-    # 지금 버전의 생성 결과를 고정한다. 바뀌면 앱에 생기는 파일이 바뀐다는 뜻 (PRD F4-2, 2.0.0 부터 D062)
-    assert generate(tmp_path).returncode == 0
+    # 지금 버전의 생성 결과를 고정한다. 바뀌면 앱에 생기는 파일이 바뀐다는 뜻 (PRD F4-2, 2.0.0 부터 D062, Rust 는 F5)
+    assert generate(tmp_path, "--theme", "ui/theme.py", "--rust", "src/theme.rs").returncode == 0
     assert _files(tmp_path) == _files(_REPO / "tests" / "golden")
 
 

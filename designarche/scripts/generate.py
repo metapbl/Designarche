@@ -1,5 +1,5 @@
 # 앱 프로젝트에 테마를 넣는다: 의미 색 기준값이 든 테마 파일 하나. 원본 폴더 이름은 남지 않는다.
-# 실행: python generate.py <프로젝트> [--theme ui/theme.py] [--force]
+# 실행: python generate.py <프로젝트> [--theme ui/theme.py] [--rust src/theme.rs] [--force]
 
 import argparse
 import json
@@ -38,23 +38,63 @@ def render() -> str:
     return code
 
 
+def _rgb(value: str) -> str:
+    return f"Rgb::new(0x{value[1:3]}, 0x{value[3:5]}, 0x{value[5:7]})"
+
+
+def _literal(variable: str, kind: str, colors: dict[str, str]) -> str:
+    # rustfmt 가 바꾸지 않는 모양: 한 줄에 필드 하나 (앱 훅이 rustfmt --check 를 돌림)
+    fields = "".join(f"            {name}: {_rgb(value)},\n" for name, value in colors.items())
+    return f"        let {variable} = {kind} {{\n{fields}        }};\n"
+
+
+def render_rust() -> str:
+    """원본 theme.rs 에 버전, 의미 색 기준값, 기대값 테스트(rust_vectors.json)를 넣는다 (PRD F5)."""
+    code = (SOURCE / "theme.rs").read_text(encoding="utf-8")
+    tokens = json.loads((SOURCE / "tokens.json").read_text(encoding="utf-8"))
+    vectors = json.loads((SOURCE / "rust_vectors.json").read_text(encoding="utf-8"))
+    version = (SOURCE / "__init__.py").read_text(encoding="utf-8").split('"')[1]
+    consts = "\n".join(f"const {name.upper()}: Rgb = {_rgb(value)};" for name, value in tokens.items())
+    tests = []
+    for v in vectors:
+        system = _literal("system", "System", v["system"])
+        tests.append(
+            f"    #[test]\n    fn {v['name'].replace('-', '_')}() {{\n{system}{_literal('colors', 'Colors', v['colors'])}"
+            f"        assert_eq!(derive(&system, {str(v['high_contrast']).lower()}), colors);\n    }}\n"
+        )
+        if v["name"] in ("light", "dark"):  # 내장 바탕이 이 입력과 같음
+            tests.append(
+                f"    #[test]\n    fn builtin_{v['name']}() {{\n{system}"
+                f"        assert_eq!(System::{v['name'].upper()}, system);\n    }}\n"
+            )
+    for old, new in (("@VERSION@", version), ("@TOKENS@", consts), ("@TESTS@", "\n".join(tests).rstrip("\n"))):
+        assert code.count(old) == 1, old
+        code = code.replace(old, new)
+    return code
+
+
 def main() -> None:
     # 영어 콘솔(cp1252)에서도 비ASCII 경로를 출력하다 죽지 않게
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(errors="backslashreplace")  # type: ignore[union-attr]
     parser = argparse.ArgumentParser()
     parser.add_argument("project", type=Path)
-    parser.add_argument("--theme", default="ui/theme.py", help="theme file to create, relative to the project")
+    parser.add_argument("--theme", help="PySide6 theme file to create, relative to the project (default ui/theme.py)")
+    parser.add_argument("--rust", help="Rust theme file to create, relative to the project (e.g. src/theme.rs)")
     parser.add_argument("--force", action="store_true", help="overwrite files that already exist")
     args = parser.parse_args()
 
-    theme_file = args.project / relative(args.theme)
-    if theme_file.exists() and not args.force:
-        sys.exit(f"Already exists, stopping (use --force to overwrite):\n{theme_file}")
+    # 아무것도 고르지 않으면 지금까지처럼 PySide6 테마만
+    theme = args.theme if args.theme or args.rust else "ui/theme.py"
+    outputs = [(args.project / relative(path), make) for path, make in ((theme, render), (args.rust, render_rust)) if path]
+    for target, _ in outputs:
+        if target.exists() and not args.force:
+            sys.exit(f"Already exists, stopping (use --force to overwrite):\n{target}")
 
-    theme_file.parent.mkdir(parents=True, exist_ok=True)
-    theme_file.write_text(render(), encoding="utf-8", newline="\n")
-    print(theme_file)
+    for target, make in outputs:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(make(), encoding="utf-8", newline="\n")
+        print(target)
 
 
 if __name__ == "__main__":
