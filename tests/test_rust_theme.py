@@ -150,9 +150,11 @@ def test_rust_file_is_clippy_clean(tmp_path):
 def test_rust_file_is_rustfmt_clean(tmp_path):
     # MyWinTweaks 는 편집 뒤 훅이 rustfmt --check 를 돌린다
     rustfmt = _tool("rustfmt")
-    result = subprocess.run([rustfmt, "--check", "--edition", "2021", str(_rust(tmp_path))],
-                            check=False, capture_output=True, text=True, encoding="utf-8")
-    assert result.returncode == 0, result.stdout[:3000]
+    source = _rust(tmp_path)
+    for edition in ("2021", "2024"):  # 2024 는 use 목록 정렬이 다르다 (MyWinTweaks 는 2024)
+        result = subprocess.run([rustfmt, "--check", "--edition", edition, str(source)],
+                                check=False, capture_output=True, text=True, encoding="utf-8")
+        assert result.returncode == 0, (edition, result.stdout[:3000])
 
 
 # --- 상수 = PySide6 판 QSS 값 (D069) ---

@@ -1,4 +1,4 @@
-// Arche Light/Dark theme 2.1.0 for Rust. Copyright (c) 2026 metapbl. MIT License.
+// Arche Light/Dark theme 2.1.1 for Rust. Copyright (c) 2026 metapbl. MIT License.
 // Values only: pure code with no OS calls, std only. The app reads the system colors and paints its controls.
 // `derive` computes the same colors as the PySide6 theme's `derive` for the same input.
 #![allow(dead_code, reason = "an app uses only part of the theme")]
@@ -95,7 +95,7 @@ pub struct Colors {
 
 // Sizes in device-independent pixels (multiply by DPI / 96). No font sizes: use the system font.
 pub const BORDER: i32 = 1;
-/// Focus ring width. Shrink the padding by one while it shows, to keep the size.
+/// Focus ring width, drawn in `text` outside the control after a 1-DIP gap, only after keyboard moves.
 pub const FOCUS_RING: i32 = 2;
 pub const BUTTON_RADIUS: i32 = 6;
 pub const BUTTON_PADDING_Y: i32 = 6;
@@ -311,7 +311,7 @@ pub fn derive(system: &System, high_contrast: bool) -> Colors {
 
 #[cfg(test)]
 mod tests {
-    use super::{derive, Colors, Rgb, System};
+    use super::*;
 
     // Expected values from the PySide6 theme's derive for the same input
     #[test]

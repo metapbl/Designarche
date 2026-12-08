@@ -138,7 +138,7 @@ Las pruebas cubren el tema (contraste, iconos, cambio de modo), el generador, el
 - Comprobado en Windows 11 con Claude Code, incluidas auditorías de una app de PySide6 y de una app web.
 - Codex lee el mismo formato Agent Skills; todavía no se ha probado la instalación en Codex.
 - macOS y Linux ejecutan las pruebas en CI; el tema no se ha comprobado en un Mac real.
-- El tema está en la versión 2.1.0, para PySide6 y Rust. Están previstos generadores de tema para web y Flutter, en ese orden.
+- El tema está en la versión 2.1.1, para PySide6 y Rust. Están previstos generadores de tema para web y Flutter, en ese orden.
 
 ## Ayuda y contribuciones
 
