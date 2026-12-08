@@ -59,7 +59,7 @@ In high contrast, keep any light/dark choice in the app's settings but show it d
 
 ## 3. Which color goes where
 
-`Colors` has the same names as the PySide6 theme. This table is the theme's own stylesheet in words; follow it when painting by hand.
+`Colors` has the same names as the PySide6 theme. This table is the theme's own stylesheet in words; follow it when painting by hand. One difference: the focus ring below follows Windows 11 (keyboard only, outside the control, in `text`), where the PySide6 theme changes the border to `accent`.
 
 | Control | Normal | Hover | Pressed | Focus | Disabled |
 |---|---|---|---|---|---|
@@ -115,9 +115,11 @@ Notes from a first Win32 app built on this theme. The theme stays values only; t
 - Buttons: handle `NM_CUSTOMDRAW` at `CDDS_PREPAINT`, paint the whole button and return `CDRF_SKIPDEFAULT`. The button keeps its standard keyboard behavior and reports its state (`CDIS_HOT`, `CDIS_SELECTED`, `CDIS_FOCUS`, `CDIS_DISABLED`); this is simpler than `BS_OWNERDRAW`.
 - Static text, list boxes and edit boxes: return the background brush and set the text color in `WM_CTLCOLORSTATIC`, `WM_CTLCOLORLISTBOX` and `WM_CTLCOLOREDIT`.
 - Scroll bars inside standard list and edit boxes cannot be made dark with a public API. The only way is the undocumented theme name `SetWindowTheme(hwnd, "DarkMode_Explorer", NULL)` (and `NULL, NULL` in light and high contrast). Ask the user before relying on an undocumented name; otherwise accept light scroll bars or draw the list yourself.
-- Rounded corners: GDI `RoundRect` has no antialiasing and its corners look stepped. Use GDI+ with `SmoothingModeAntiAlias` and `PixelOffsetModeHalf`, and fill along a path through the middle of the border so the fill does not bleed past the edge.
-- Keyboard-only focus: `WM_QUERYUISTATE` tells whether `UISF_HIDEFOCUS` is set; repaint on `WM_UPDATEUISTATE`.
-- `windows` crate features this needs: `Win32_System_Registry` (dark mode), `UI_ViewManagement` (accent), `Win32_UI_Accessibility` (`HIGHCONTRASTW`), `Win32_Graphics_Dwm` (title bar), `Win32_Graphics_GdiPlus` (antialiasing), plus the usual `Win32_Graphics_Gdi`, `Win32_UI_Controls` and `Win32_UI_WindowsAndMessaging`.
+- Rounded corners: GDI `RoundRect` has no antialiasing and its corners look stepped. Use GDI+ with `SmoothingModeAntiAlias` and `PixelOffsetModeHalf`, and fill along a path through the middle of the border so the fill does not bleed past the edge. Call `GdiplusStartup` once before creating the window and `GdiplusShutdown` once after the message loop ends.
+- Window background: paint `surface` in `WM_ERASEBKGND` instead of the class `hbrBackground`, and give the parent `WS_CLIPCHILDREN` so what it paints (cards, progress bars) neither covers nor flickers over child controls. When a setting changes, `RedrawWindow` with `RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN` repaints the children too.
+- Keyboard-only focus: `WM_QUERYUISTATE` tells whether `UISF_HIDEFOCUS` is set. A standard button repaints itself on `WM_UPDATEUISTATE`, so its custom draw runs again when the user presses Tab.
+- Room for the focus ring: make each button control `FOCUS_RING` + 1 larger on every side and paint the body in its original place. Fill the ring area and the corners outside the rounded body with `surface` first (`FillRect`).
+- `windows` crate features this needs: `Win32_System_Registry` (dark mode), `UI_ViewManagement` (accent), `Win32_UI_Accessibility` (`HIGHCONTRASTW`; or declare the same `#[repr(C)]` struct yourself), `Win32_Graphics_Dwm` (title bar), `Win32_Graphics_GdiPlus` (antialiasing), plus the usual `Win32_Graphics_Gdi`, `Win32_UI_Controls` and `Win32_UI_WindowsAndMessaging`.
 
 ## Update
 

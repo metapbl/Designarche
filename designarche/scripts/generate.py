@@ -87,6 +87,8 @@ def main() -> None:
     # 아무것도 고르지 않으면 지금까지처럼 PySide6 테마만
     theme = args.theme if args.theme or args.rust else "ui/theme.py"
     outputs = [(args.project / relative(path), make) for path, make in ((theme, render), (args.rust, render_rust)) if path]
+    if len(outputs) == 2 and outputs[0][0].resolve() == outputs[1][0].resolve():
+        sys.exit(f"--theme and --rust name the same file: {outputs[0][0]}")
     for target, _ in outputs:
         if target.exists() and not args.force:
             sys.exit(f"Already exists, stopping (use --force to overwrite):\n{target}")

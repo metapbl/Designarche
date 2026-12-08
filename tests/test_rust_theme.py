@@ -67,6 +67,12 @@ def test_existing_rust_file_stops_without_force(tmp_path):
     assert "pub fn derive" in rust_file.read_text(encoding="utf-8")
 
 
+def test_same_path_for_both_themes_is_refused(tmp_path):
+    # 하나를 쓴 뒤 다른 하나가 덮어쓰면 안 된다
+    assert generate(tmp_path, "--theme", "src/theme.rs", "--rust", "src/theme.rs").returncode != 0
+    assert not list(tmp_path.iterdir())
+
+
 @pytest.mark.parametrize("bad", ["../theme.rs", "C:/x/theme.rs", "/x/theme.rs"])
 def test_rust_paths_outside_project_are_refused(tmp_path, bad):
     assert generate(tmp_path, "--rust", bad).returncode != 0
@@ -76,7 +82,8 @@ def test_rust_paths_outside_project_are_refused(tmp_path, bad):
 def test_rust_file_is_pure(tmp_path):
     # D066: unsafe·OS 호출·파일 쓰기·의존성 없음
     code = _rust(tmp_path).read_text(encoding="utf-8")
-    for banned in ("unsafe", "extern", "std::fs", "std::process", "std::env", "std::net", "windows::", "use crate"):
+    for banned in ("unsafe", "extern", "#[link", "std::fs", "std::process", "std::env", "std::net", "std::os", "std::io",
+                   "std::thread", "windows::", "use crate"):
         assert banned not in code, banned
     assert "tokens.json" not in code and "rust_vectors.json" not in code
 
@@ -112,8 +119,9 @@ def test_vectors_keep_python_rules():
         if v["high_contrast"]:
             assert c["raised"] == s["surface"] and c["line"] == s["text"] and c["danger"] == s["text"]
         else:
-            for name in ("accent", "danger", "success", "warn", "ext"):
+            for name in ("accent", "danger", "success", "success2", "warn", "ext"):
                 assert theme._ratio(c[name], c["base"]) >= 4.5 and theme._ratio(c[name], c["surface"]) >= 4.5, name
+            assert theme._ratio(c["on_accent"], c["accent"]) >= 4.5 and theme._ratio(c["on_danger"], c["danger"]) >= 4.5
 
 
 def test_rust_derive_equals_python(tmp_path):
@@ -193,7 +201,8 @@ def test_rust_paddings_match_qss(tmp_path, const, selector):
 
 def test_focus_ring_matches_qss(tmp_path):
     code = _rust(tmp_path).read_text(encoding="utf-8")
-    assert "pub const FOCUS_RING: i32 = 2;" in code and "QPushButton:focus { border: 2px solid @accent;" in theme._APP_QSS
+    width = re.search(r"QPushButton:focus \{ border: (\d+)px solid", theme._APP_QSS)
+    assert width and f"pub const FOCUS_RING: i32 = {width.group(1)};" in code
     assert "pub const BORDER: i32 = 1;" in code
 
 
