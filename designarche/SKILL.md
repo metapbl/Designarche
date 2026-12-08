@@ -1,6 +1,6 @@
 ---
 name: designarche
-description: Keeps interfaces built by AI agents from looking machine-made ("AI slop") on any platform (web, desktop, mobile, terminal) and in any language or framework. Use when designing or building a new screen, reviewing or fixing an existing UI for generic AI-looking patterns, checking contrast and platform conventions, or applying the Arche Light/Dark theme (system colors, follows high contrast) to a PySide6 desktop app.
+description: Keeps interfaces built by AI agents from looking machine-made ("AI slop") on any platform (web, desktop, mobile, terminal) and in any language or framework. Use when designing or building a new screen, reviewing or fixing an existing UI for generic AI-looking patterns, checking contrast and platform conventions, or applying the Arche Light/Dark theme (system colors, follows high contrast) to a PySide6 desktop app or a Rust app.
 license: MIT
 ---
 
@@ -20,6 +20,7 @@ Speak to the user in their language. Read only the reference files the task need
 | A desktop app (Windows, macOS, Linux; any toolkit) | [references/desktop.md](references/desktop.md) |
 | A command-line tool or terminal UI (CLI, TUI) | [references/terminal.md](references/terminal.md) |
 | Apply or update the Arche Light/Dark theme in a PySide6 (Python) desktop app | [references/pyside6-theme.md](references/pyside6-theme.md) |
+| Apply or update the Arche Light/Dark theme in a Rust app (colors and sizes only; the app paints) | [references/rust-theme.md](references/rust-theme.md) |
 
 Pick the platform the screen runs on. If no file fits exactly, use the closest one and say so in the first line of your reply.
 

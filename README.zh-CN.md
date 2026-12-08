@@ -119,6 +119,8 @@ theme.apply_theme(app, "system")  # "system"、"dark" 或 "light"
 
 颜色名、按钮角色、设置连接和 PyInstaller 步骤见 [designarche/references/pyside6-theme.md](designarche/references/pyside6-theme.md)。
 
+Rust 应用可改用 `--rust src/theme.rs`，生成一个纯 Rust 文件（不调用操作系统，只用 std）。`derive` 根据应用传入的系统颜色得出相同的颜色，文件里还有尺寸值。控件由应用自己绘制；输入以及各颜色的用途见 [designarche/references/rust-theme.md](designarche/references/rust-theme.md)。
+
 ## 开发
 
 ```bash
@@ -129,14 +131,14 @@ venv/bin/python -m ruff check .
 venv/bin/python gallery.py dark
 ```
 
-测试覆盖主题（对比度、图标、切换）、生成器、对比度脚本，以及技能文件夹本身（单独复制也能用，并符合 Agent Skills 规范）。
+测试覆盖主题（对比度、图标、切换）、生成器、Rust 主题（装有 rustc、clippy 和 rustfmt 时会编译并运行）、对比度脚本，以及技能文件夹本身（单独复制也能用，并符合 Agent Skills 规范）。
 
 ## 状态
 
 - 已在 Windows 11 和 Claude Code 上验证，包括对一个 PySide6 应用和一个网页应用的审查。
 - Codex 读取同样的 Agent Skills 格式，但还没有实际在 Codex 中安装试过。
 - macOS 和 Linux 在 CI 中运行测试；主题还没有在真机 Mac 上检查过。
-- 主题版本为 1.4.3。计划依次加入网页、Rust、Flutter 的主题生成器。
+- 主题版本为 2.1.0，支持 PySide6 和 Rust。计划依次加入网页、Flutter 的主题生成器。
 
 ## 帮助与贡献
 

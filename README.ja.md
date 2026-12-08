@@ -119,6 +119,8 @@ theme.apply_theme(app, "system")  # "system"、"dark" または "light"
 
 色名、ボタンの役割、設定との接続、PyInstaller の手順は [designarche/references/pyside6-theme.md](designarche/references/pyside6-theme.md) にあります。
 
+Rust アプリでは `--rust src/theme.rs` で純粋な Rust ファイルを一つ生成します（OS 呼び出しなし、std のみ）。アプリが渡すシステム色から `derive` が同じ色を求め、サイズの値も含みます。コントロールはアプリが自分で描きます。入力とどの色をどこに使うかは [designarche/references/rust-theme.md](designarche/references/rust-theme.md) にあります。
+
 ## 開発
 
 ```bash
@@ -129,14 +131,14 @@ venv/bin/python -m ruff check .
 venv/bin/python gallery.py dark
 ```
 
-テストはテーマ（コントラスト、アイコン、切り替え）、ジェネレーター、コントラストスクリプト、そしてスキルフォルダー自体（単独でコピーしても動き、Agent Skills の仕様に従うこと）を確認します。
+テストはテーマ（コントラスト、アイコン、切り替え）、ジェネレーター、Rust テーマ（rustc・clippy・rustfmt があればビルドして実行）、コントラストスクリプト、そしてスキルフォルダー自体（単独でコピーしても動き、Agent Skills の仕様に従うこと）を確認します。
 
 ## 状態
 
 - Windows 11 と Claude Code で確認済みです。PySide6 アプリ 1 つと Web アプリ 1 つの監査も含みます。
 - Codex も同じ Agent Skills 形式を読みますが、Codex へのインストールはまだ試していません。
 - macOS と Linux は CI でテストを実行します。実機の Mac でテーマは確認していません。
-- テーマのバージョンは 1.4.3 です。Web、Rust、Flutter のテーマジェネレーターをこの順で追加する予定です。
+- テーマのバージョンは 2.1.0 で、PySide6 と Rust に対応しています。Web、Flutter のテーマジェネレーターをこの順で追加する予定です。
 
 ## ヘルプと貢献
 

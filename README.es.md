@@ -119,6 +119,8 @@ theme.apply_theme(app, "system")  # "system", "dark" o "light"
 
 Los nombres de color, los roles de botón, la conexión con los ajustes y los pasos de PyInstaller están en [designarche/references/pyside6-theme.md](designarche/references/pyside6-theme.md).
 
+Para una app en Rust, `--rust src/theme.rs` genera en su lugar un único archivo de Rust puro (sin llamadas al sistema, solo std): su `derive` da los mismos colores a partir de los colores del sistema que le pasa la app, e incluye los tamaños. La app dibuja sus propios controles; las entradas y qué color va en cada sitio están en [designarche/references/rust-theme.md](designarche/references/rust-theme.md).
+
 ## Desarrollo
 
 ```bash
@@ -129,14 +131,14 @@ venv/bin/python -m ruff check .
 venv/bin/python gallery.py dark
 ```
 
-Las pruebas cubren el tema (contraste, iconos, cambio de modo), el generador, el script de contraste y la propia carpeta de la skill (debe funcionar copiada sola y seguir el formato Agent Skills).
+Las pruebas cubren el tema (contraste, iconos, cambio de modo), el generador, el tema de Rust (compilado y ejecutado con rustc, clippy y rustfmt si están instalados), el script de contraste y la propia carpeta de la skill (debe funcionar copiada sola y seguir el formato Agent Skills).
 
 ## Estado
 
 - Comprobado en Windows 11 con Claude Code, incluidas auditorías de una app de PySide6 y de una app web.
 - Codex lee el mismo formato Agent Skills; todavía no se ha probado la instalación en Codex.
 - macOS y Linux ejecutan las pruebas en CI; el tema no se ha comprobado en un Mac real.
-- El tema está en la versión 1.4.3. Están previstos generadores de tema para web, Rust y Flutter, en ese orden.
+- El tema está en la versión 2.1.0, para PySide6 y Rust. Están previstos generadores de tema para web y Flutter, en ese orden.
 
 ## Ayuda y contribuciones
 

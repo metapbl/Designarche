@@ -119,6 +119,8 @@ theme.apply_theme(app, "system")  # "system", "dark" 또는 "light"
 
 색 이름, 버튼 역할, 설정 연결, PyInstaller 절차는 [designarche/references/pyside6-theme.md](designarche/references/pyside6-theme.md)에 있습니다.
 
+Rust 앱이라면 `--rust src/theme.rs` 가 순수 Rust 파일 하나(OS 호출 없음, std 만)를 만듭니다. 앱이 넘긴 시스템 색으로 `derive` 가 같은 색을 내고 크기 값도 담습니다. 컨트롤은 앱이 직접 그립니다. 입력과 어느 색을 어디에 쓰는지는 [designarche/references/rust-theme.md](designarche/references/rust-theme.md)에 있습니다.
+
 ## 개발
 
 ```bash
@@ -129,14 +131,14 @@ venv/bin/python -m ruff check .
 venv/bin/python gallery.py dark
 ```
 
-테스트는 테마(대비, 아이콘, 전환), 생성기, 대비 스크립트, 그리고 스킬 폴더 자체(폴더만 복사해도 동작하는지, Agent Skills 규격을 지키는지)를 확인합니다.
+테스트는 테마(대비, 아이콘, 전환), 생성기, Rust 테마(rustc·clippy·rustfmt 가 있으면 빌드해 실행), 대비 스크립트, 그리고 스킬 폴더 자체(폴더만 복사해도 동작하는지, Agent Skills 규격을 지키는지)를 확인합니다.
 
 ## 상태
 
 - Windows 11과 Claude Code에서 확인했습니다. PySide6 앱 하나와 웹앱 하나의 감사도 포함합니다.
 - Codex도 같은 Agent Skills 형식을 읽지만, Codex에 설치해 보지는 않았습니다.
 - macOS와 Linux는 CI에서 테스트를 돌립니다. 실제 Mac에서 테마를 확인하지는 않았습니다.
-- 테마 버전은 1.4.3입니다. 웹, Rust, Flutter 테마 생성기를 이 순서로 더할 계획입니다.
+- 테마 버전은 2.1.0이고 PySide6 와 Rust 를 지원합니다. 웹, Flutter 테마 생성기를 이 순서로 더할 계획입니다.
 
 ## 도움과 기여
 
