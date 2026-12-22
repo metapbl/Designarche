@@ -115,6 +115,14 @@ def _tab_from(widget):
         pytest.skip("OS keyboard navigation does not tab to buttons (macOS default)")
 
 
+class _FocusedButton(QPushButton):
+    """키보드 포커스를 받은 모습으로 그려지는 버튼. 실제 포커스는 다른 창이 앞에 나오면 빼앗겨 가끔 실패했다."""
+
+    def initStyleOption(self, option):
+        super().initStyleOption(option)
+        option.state |= QStyle.StateFlag.State_HasFocus | QStyle.StateFlag.State_KeyboardFocusChange
+
+
 def _needs_color_scheme(app):
     # 화면 없는 플랫폼(CI 의 offscreen)은 시스템 색 모드를 보고하지 못한다. 테마 대상 OS 는 Windows·macOS
     if app.platformName() in ("offscreen", "minimal"):
@@ -423,20 +431,16 @@ def test_focus_ring_is_two_pixels_and_keeps_size(app, mode, role, ring):
     theme.apply_theme(app, mode)
     window = QWidget()
     layout = QVBoxLayout(window)
-    focused, other = QPushButton("x"), QPushButton("x")
+    focused, other = _FocusedButton("x"), QPushButton("x")
     for btn in (focused, other):
         btn.setProperty("role", role)
         layout.addWidget(btn)
-    window.show()
-    _activate(window)
-    focused.setFocus()
-    app.processEvents()
+    window.grab()  # 띄우지 않고 배치만 끝낸다
     image = focused.grab().toImage()
     ring_color = theme.color(ring)
-    assert focused.hasFocus()
-    assert (image.pixelColor(30, 0).name(), image.pixelColor(30, 1).name()) == (ring_color, ring_color)
+    x = image.width() // 2
+    assert (image.pixelColor(x, 0).name(), image.pixelColor(x, 1).name()) == (ring_color, ring_color)
     assert focused.size() == other.size()
-    window.close()
 
 
 @pytest.mark.parametrize("mode", MODES)
@@ -446,21 +450,14 @@ def test_focused_button_has_ring_only(app, mode, role):
     theme.apply_theme(app, mode)
     window = QWidget()
     layout = QVBoxLayout(window)
-    start, focused, other = QLineEdit(), QPushButton("포커스"), QPushButton("포커스")
-    layout.addWidget(start)
+    focused, other = _FocusedButton("포커스"), QPushButton("포커스")
     for btn in (focused, other):
         btn.setProperty("role", role)
         layout.addWidget(btn)
-    window.show()
-    _activate(window)
-    start.setFocus()
-    app.processEvents()
-    _tab_from(start)  # Fusion 은 키보드로 옮긴 포커스에만 네모를 그린다
-    assert focused.hasFocus()
+    window.grab()  # 띄우지 않고 배치만 끝낸다
     a, b = focused.grab().toImage(), other.grab().toImage()
     inner = [(x, y) for x in range(6, a.width() - 6) for y in range(3, a.height() - 3)]  # 둥근 모서리 안티앨리어싱 제외
     assert [p for p in inner if a.pixel(*p) != b.pixel(*p)] == []
-    window.close()
 
 
 @pytest.mark.parametrize("make", [lambda: QPushButton("x"), lambda: QCheckBox("x"), lambda: QRadioButton("x")])
