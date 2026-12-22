@@ -35,6 +35,15 @@ Windows, dialogs and feedback
 - Progress: nothing for work under about 0.2 s, a spinner up to about 2 s, a progress bar beyond that. Simple apps need no first-run wizard or tour; an empty view shows an icon, one line and the action that fills it.
 - Notifications use the system's notification mechanism, not web-style toasts in the corner of the window.
 
+Help window (for an app that explains its features inside the app)
+- Layout: one page when everything fits without scrolling in every supported language. Otherwise a topic list on the left and one topic at a time on the right, not a long page with a table of contents on top. The first topic is a quick start, selected when the window opens.
+- Topic text sits directly on the window background, without a border or a second surface; only the topic list is boxed. 16 around the window and between list and text, 12 above the button row. Close is at the bottom right and, as the only button, may be the primary one.
+- Size: the list is as wide as its longest topic name in the current language. The window is never taller than the available screen height. Check every supported language; if a topic does not fit, only the text area scrolls.
+- One shape inside a topic: paragraphs or a list, not both at different indents.
+- Open it from the Help menu, or a Help button when the app has no menu bar, and with the platform's help shortcut (F1 on Windows and Linux, Cmd+? on macOS). Esc closes it, and the topic list works with the arrow keys.
+- Not modal: the main window stays usable, also while work is running. There is one help window: opening it again brings it to the front, and it closes with the main window. While a modal dialog is open, the shortcut does nothing.
+- When the language or theme changes while it is open, it follows at once and keeps the selected topic.
+
 Pointer and keyboard
 - Pointer: an arrow over buttons and list rows; a hand only over real links. An I-beam only where text can be edited or selected.
 - Hover: plain push buttons in most desktop styles change little or nothing on hover; list rows and toolbar icon buttons show a light highlight. Match the platform's standard control.
