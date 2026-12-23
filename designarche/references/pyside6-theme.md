@@ -163,6 +163,7 @@ The layout and behavior rules are in [desktop.md](desktop.md) (**Help window**).
 - `QTextBrowser` fixes link colors when `setHtml` runs. Connect `theme.notifier.changed` to a method that calls `setHtml` again with the selected topic.
 - To put the text on the window background, use `theme.qss("QTextBrowser { background: @surface; border: none; }")` on the browser itself.
 - `QMenu` hides the tooltips of its items; call `menu.setToolTipsVisible(True)` if they describe the commands.
+- On macOS, Qt 6.11.3 did not register the Help menu with the system, so Shift+Cmd+/ did nothing. Qt has no call for it: once the window is active, find the menu in `NSApp.mainMenu` by its current title and pass it to `NSApp`'s `setHelpMenu:` through the Objective-C runtime (`ctypes` is enough). Check the shortcut on a real Mac, also after a language change; offscreen tests do not catch this.
 
 ## Color names
 
