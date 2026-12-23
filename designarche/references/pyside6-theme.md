@@ -159,7 +159,7 @@ If you change the role after the button is shown, also call `btn.style().unpolis
 
 The layout and behavior rules are in [desktop.md](desktop.md) (**Help window**). In PySide6 with this theme:
 
-- `setDefault(True)` only decides what Enter presses. For a filled Close button, also set the role: `box.button(QDialogButtonBox.StandardButton.Close).setProperty("role", "primary")`.
+- `setDefault(True)` only decides what Enter presses. Leave Close in the default style unless the app's other windows fill theirs; a filled one also needs the role: `box.button(QDialogButtonBox.StandardButton.Close).setProperty("role", "primary")`.
 - `QTextBrowser` fixes link colors when `setHtml` runs. Connect `theme.notifier.changed` to a method that calls `setHtml` again with the selected topic.
 - To put the text on the window background, use `theme.qss("QTextBrowser { background: @surface; border: none; }")` on the browser itself.
 - `QMenu` hides the tooltips of its items; call `menu.setToolTipsVisible(True)` if they describe the commands.
