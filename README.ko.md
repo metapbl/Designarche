@@ -138,7 +138,7 @@ venv/bin/python gallery.py dark
 - Windows 11과 Claude Code에서 확인했습니다. PySide6 앱 하나와 웹앱 하나의 감사도 포함합니다.
 - Codex도 같은 Agent Skills 형식을 읽지만, Codex에 설치해 보지는 않았습니다.
 - CI는 Windows, Linux, macOS(Intel은 15, Apple Silicon은 26)에서 테스트를 돌립니다. PySide6 앱 세 개(테마 2.0.3)와 Rust 앱 하나(테마 2.1.1)는 Intel 가상 머신의 macOS 26에서도 실행했습니다. 실물 Mac에서 테마를 확인하지는 않았습니다.
-- 테마 버전은 2.1.2이고 PySide6 와 Rust 를 지원합니다. 웹, Flutter 테마 생성기를 이 순서로 더할 계획입니다.
+- 테마 버전은 2.1.3이고 PySide6 와 Rust 를 지원합니다. 웹, Flutter 테마 생성기를 이 순서로 더할 계획입니다.
 
 ## 도움과 기여
 

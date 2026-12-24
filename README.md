@@ -136,7 +136,7 @@ The tests cover the theme (contrast, icons, switching), the generator, the Rust 
 - Checked on Windows 11 with Claude Code, including audits of a PySide6 app and a web app.
 - Codex reads the same Agent Skills format; installing in Codex has not been tried yet.
 - CI runs the test suite on Windows, Linux and macOS (15 on Intel, 26 on Apple Silicon). Three PySide6 apps (theme 2.0.3) and one Rust app (theme 2.1.1) have also run on macOS 26 in an Intel virtual machine. The theme has not been checked on a physical Mac.
-- The theme is version 2.1.2, for PySide6 and Rust. Web and Flutter theme generators are planned, in that order.
+- The theme is version 2.1.3, for PySide6 and Rust. Web and Flutter theme generators are planned, in that order.
 
 ## Help and contributing
 

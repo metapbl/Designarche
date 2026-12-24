@@ -132,6 +132,13 @@ def _needs_color_scheme(app):
         pytest.skip(f"Qt platform '{app.platformName()}' has no system color scheme")
 
 
+def test_translucent_system_colors_are_blended_onto_the_window():
+    # macOS 는 꺼진 글자색을 옅은 검정(반투명)으로 준다. 투명도를 버리면 꺼진 글자가 검게 나왔다 (2.1.3)
+    pal = QPalette(SYSTEM_PALETTES["white"])
+    pal.setColor(QPalette.ColorGroup.Disabled, QPalette.ColorRole.WindowText, QColor(0, 0, 0, 64))
+    assert theme.derive(pal, False)["faint"] == "#bfbfbf"
+
+
 @pytest.mark.parametrize("contrast_on", [False, True])
 def test_derived_names_include_all_1_4_3_names(contrast_on):
     assert theme.derive(SYSTEM_PALETTES["dark"], contrast_on).keys() >= NAMES_143 | {"on_danger"}
