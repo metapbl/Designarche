@@ -93,7 +93,9 @@ def _platform_palette(app) -> QPalette:
 
 
 def _hex(pal: QPalette, r: QPalette.ColorRole) -> str:
-    return pal.color(r).name()
+    # macOS 는 글자색도 반투명으로 준다: 창 바탕 위에 보이는 색이 기대값 (2.1.3)
+    c, w = pal.color(r), pal.color(QPalette.ColorRole.Window)
+    return QColor(*(round(x * c.alphaF() + y * (1 - c.alphaF())) for x, y in zip(c.getRgb()[:3], w.getRgb()[:3]))).name()
 
 
 @pytest.fixture
