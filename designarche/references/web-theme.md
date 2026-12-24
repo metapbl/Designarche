@@ -89,7 +89,7 @@ If the app stores the choice, set the attribute in a small script in `<head>`, b
 
 ## 5. High contrast
 
-When the user turns on high contrast (`forced-colors: active`), every color variable becomes a system color, whatever `data-theme` says. Two things are left to the app:
+When the user turns on high contrast (`forced-colors: active`), every color variable becomes a system color, whatever `data-theme` says. Three things are left to the app:
 
 - **Every element filled with `accent`, `accent2`, `sel` or `danger` needs `forced-color-adjust: none`.** Browsers paint a plate in the page color behind text in high contrast, and the text on such a fill disappears into it. The property does nothing outside high contrast:
 
@@ -98,6 +98,7 @@ When the user turns on high contrast (`forced-colors: active`), every color vari
   ```
 
   Set it on those elements only, never on the page: elsewhere the browser's forced colors are what keeps the app readable.
+- **Controls drawn only with background colors** (a switch made of a track and a knob, a color bar) vanish completely: the browser paints every background in the page color. They need `forced-color-adjust: none` too, with every part in theme variables, for example track `muted`, track when on `accent`, knob `surface`.
 - Edges made only of a shadow or a background tint vanish. Give such an element a border (`1px solid transparent` is enough; it becomes visible in high contrast).
 
 Status colors all become the text color, so tell states apart with words or icons as well.
@@ -109,12 +110,14 @@ A browser extension that draws on other people's pages must not touch those page
 - With a shadow root: `--scope :host`, and put the stylesheet inside the shadow root.
 - Without one: `--scope "#my-panel"` with the extension's own container id. Inherited styles of the page (font, line height, color) still reach the element, so set them on the container.
 
+Load the file only while the element is shown. A stylesheet listed under `content_scripts` in the manifest goes into every page, and a page can detect the extension by creating an element with your id and reading a variable from it. Instead, let the background script read the file and pass its text to the content script, which puts it in a `<style>` inside the element.
+
 Popup and options pages are the extension's own pages: use the default `:root`. An extension with both needs two files.
 
 ## 7. Check
 
 1. Light and dark by the system setting, then `data-theme` against it (light on a dark system and the other way round).
-2. High contrast in a real browser: Windows Settings > Accessibility > Contrast themes. Read every filled button and selected row, and Tab through the page to see the focus ring.
+2. High contrast in a real browser: Windows Settings > Accessibility > Contrast themes. Read every filled button and selected row, and Tab through the page to see the focus ring. Playwright's `forcedColors: "active"` is a good stand-in on ordinary pages, but on `chrome-extension://` pages it switches the media query without forcing any color, so broken controls look fine there; open the same HTML file through `file://` instead.
 3. For an extension on another site: open a page, show the element, and confirm that the page's own colors did not change.
 4. Everything in the **Check** section of web.md.
 
