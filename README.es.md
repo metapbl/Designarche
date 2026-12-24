@@ -121,6 +121,8 @@ Los nombres de color, los roles de botón, la conexión con los ajustes y los pa
 
 Para una app en Rust, `--rust src/theme.rs` genera en su lugar un único archivo de Rust puro (sin llamadas al sistema, solo std): su `derive` da los mismos colores a partir de los colores del sistema que le pasa la app, e incluye los tamaños. La app dibuja sus propios controles; las entradas y qué color va en cada sitio están en [designarche/references/rust-theme.md](designarche/references/rust-theme.md).
 
+Para una app web, un sitio o una extensión del navegador, `--css public/arche.css --accent 0066ff` genera un único archivo CSS de variables: los colores para los modos claro, oscuro y de alto contraste, calculados a partir del color de énfasis de la app, y los tamaños. No necesita ningún framework ni incluye reglas para los controles; cómo conectar las variables está en [designarche/references/web-theme.md](designarche/references/web-theme.md).
+
 ## Desarrollo
 
 ```bash
@@ -131,14 +133,14 @@ venv/bin/python -m ruff check .
 venv/bin/python gallery.py dark
 ```
 
-Las pruebas cubren el tema (contraste, iconos, cambio de modo), el generador, el tema de Rust (compilado y ejecutado con rustc, clippy y rustfmt si están instalados), el script de contraste y la propia carpeta de la skill (debe funcionar copiada sola y seguir el formato Agent Skills).
+Las pruebas cubren el tema (contraste, iconos, cambio de modo), el generador, el tema de Rust (compilado y ejecutado con rustc, clippy y rustfmt si están instalados), el CSS del tema web, el script de contraste y la propia carpeta de la skill (debe funcionar copiada sola y seguir el formato Agent Skills).
 
 ## Estado
 
 - Comprobado en Windows 11 con Claude Code, incluidas auditorías de una app de PySide6 y de una app web.
 - Codex lee el mismo formato Agent Skills; todavía no se ha probado la instalación en Codex.
 - CI ejecuta las pruebas en Windows, Linux y macOS (15 en Intel, 26 en Apple Silicon). Tres apps PySide6 (tema 2.0.3) y una app Rust (tema 2.1.1) también se han ejecutado en macOS 26 en una máquina virtual Intel. El tema no se ha comprobado en un Mac físico.
-- El tema está en la versión 2.1.3, para PySide6 y Rust. Están previstos generadores de tema para web y Flutter, en ese orden.
+- El tema está en la versión 2.2.0, para PySide6, Rust y la web. El tema web se ha comprobado con una página de prueba en Edge y Firefox, todavía no en una app real. Está previsto un generador de tema para Flutter.
 
 ## Ayuda y contribuciones
 

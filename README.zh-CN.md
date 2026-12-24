@@ -121,6 +121,8 @@ theme.apply_theme(app, "system")  # "system"、"dark" 或 "light"
 
 Rust 应用可改用 `--rust src/theme.rs`，生成一个纯 Rust 文件（不调用操作系统，只用 std）。`derive` 根据应用传入的系统颜色得出相同的颜色，文件里还有尺寸值。控件由应用自己绘制；输入以及各颜色的用途见 [designarche/references/rust-theme.md](designarche/references/rust-theme.md)。
 
+网页应用、网站或浏览器扩展可用 `--css public/arche.css --accent 0066ff`，生成一个只含变量的 CSS 文件：根据应用的强调色算出的浅色、深色和高对比度颜色，以及尺寸值。不需要框架，也不包含控件样式规则；变量的接入方法见 [designarche/references/web-theme.md](designarche/references/web-theme.md)。
+
 ## 开发
 
 ```bash
@@ -131,14 +133,14 @@ venv/bin/python -m ruff check .
 venv/bin/python gallery.py dark
 ```
 
-测试覆盖主题（对比度、图标、切换）、生成器、Rust 主题（装有 rustc、clippy 和 rustfmt 时会编译并运行）、对比度脚本，以及技能文件夹本身（单独复制也能用，并符合 Agent Skills 规范）。
+测试覆盖主题（对比度、图标、切换）、生成器、Rust 主题（装有 rustc、clippy 和 rustfmt 时会编译并运行）、网页主题的 CSS、对比度脚本，以及技能文件夹本身（单独复制也能用，并符合 Agent Skills 规范）。
 
 ## 状态
 
 - 已在 Windows 11 和 Claude Code 上验证，包括对一个 PySide6 应用和一个网页应用的审查。
 - Codex 读取同样的 Agent Skills 格式，但还没有实际在 Codex 中安装试过。
 - CI 在 Windows、Linux 和 macOS（Intel 为 15，Apple Silicon 为 26）上运行测试。三个 PySide6 应用（主题 2.0.3）和一个 Rust 应用（主题 2.1.1）也在 Intel 虚拟机的 macOS 26 上运行过。主题还没有在真机 Mac 上检查过。
-- 主题版本为 2.1.3，支持 PySide6 和 Rust。计划依次加入网页、Flutter 的主题生成器。
+- 主题版本为 2.2.0，支持 PySide6、Rust 和网页。网页主题已在 Edge 和 Firefox 的测试页面上检查过，还没有用于实际应用。计划加入 Flutter 的主题生成器。
 
 ## 帮助与贡献
 

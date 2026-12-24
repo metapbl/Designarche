@@ -7,7 +7,7 @@ Read this for anything rendered in a browser: sites, landing pages, web apps, da
 Structure
 - Real HTML first: headings in order, `button` for actions and `a` for navigation, `label` tied to every input, `lang` on the root, alt text on meaningful images and empty alt on decorative ones.
 - Every color and font comes from a token (CSS custom properties or the framework's theme). No literal colors or font families past the token definitions.
-- Support light and dark with `prefers-color-scheme` (or the product's own switch) by swapping tokens, not by restyling components.
+- Support light and dark with `prefers-color-scheme` (or the product's own switch) by swapping tokens, not by restyling components. For ready-made light, dark and high contrast values, see [web-theme.md](web-theme.md).
 
 Layout
 - Design from narrow to wide: it must work at 360 px, and at 1920 px the content sits in a capped, centered column: extra width becomes margin, not longer lines.

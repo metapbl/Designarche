@@ -1,6 +1,6 @@
 ---
 name: designarche
-description: Keeps interfaces built by AI agents from looking machine-made ("AI slop") on any platform (web, desktop, mobile, terminal) and in any language or framework. Use when designing or building a new screen, reviewing or fixing an existing UI for generic AI-looking patterns, checking contrast and platform conventions, or applying the Arche Light/Dark theme (system colors, follows high contrast) to a PySide6 desktop app or a Rust app.
+description: Keeps interfaces built by AI agents from looking machine-made ("AI slop") on any platform (web, desktop, mobile, terminal) and in any language or framework. Use when designing or building a new screen, reviewing or fixing an existing UI for generic AI-looking patterns, checking contrast and platform conventions, or applying the Arche Light/Dark theme (system colors, follows high contrast) to a PySide6 desktop app, a Rust app or a web app.
 license: MIT
 ---
 
@@ -21,6 +21,7 @@ Speak to the user in their language. Read only the reference files the task need
 | A command-line tool or terminal UI (CLI, TUI) | [references/terminal.md](references/terminal.md) |
 | Apply or update the Arche Light/Dark theme in a PySide6 (Python) desktop app | [references/pyside6-theme.md](references/pyside6-theme.md) |
 | Apply or update the Arche Light/Dark theme in a Rust app (colors and sizes only; the app paints) | [references/rust-theme.md](references/rust-theme.md) |
+| Apply or update the Arche Light/Dark theme in a web app, site or browser extension (CSS variables only; the app paints) | [references/web-theme.md](references/web-theme.md) |
 
 Pick the platform the screen runs on. If no file fits exactly, use the closest one and say so in the first line of your reply.
 
@@ -32,7 +33,7 @@ These hold on every platform. The platform file gives the concrete values.
 - **Colors only through role names.** Components refer to roles such as text, surface, accent and danger, never to raw color values. How the roles are stored follows the stack's own way (CSS variables, a theme object, a token file).
 - **Chrome color follows the content.** If the content is colorful (photos, video, charts, user media), keep the surrounding chrome neutral. If the content is mostly text or monochrome, the brand color may tint the accent and the shell.
 - **Content keeps its own colors.** Maps, photos, video and charts are judged as content, not as UI. Only the UI drawn on top of them (labels, buttons, pins, overlays) must use role colors and meet the contrast rules against what lies beneath.
-- **Accent color.** Use a fixed brand accent by default. Following the system accent color is an option the product may offer. Without a brand color, use the system accent. The Arche Light/Dark theme has no brand, so it uses the system accent.
+- **Accent color.** Use a fixed brand accent by default. Following the system accent color is an option the product may offer. Without a brand color, use the system accent. The Arche Light/Dark theme has no brand, so it uses the system accent; on the web, where sites cannot rely on reading that, it takes the app's accent color.
 - **Hover and cursor.** Do what the platform's standard controls do. The same hover effect on every control is a slop sign.
 
 ## Grades

@@ -119,6 +119,8 @@ Color names, button roles, settings and PyInstaller steps are in [designarche/re
 
 For a Rust app, `--rust src/theme.rs` writes one pure Rust file instead (no OS calls, std only) whose `derive` gives the same colors from the system colors the app passes in, plus the sizes. The app paints its own controls; inputs and a table of which color goes where are in [designarche/references/rust-theme.md](designarche/references/rust-theme.md).
 
+For a web app, site or browser extension, `--css public/arche.css --accent 0066ff` writes one CSS file of variables: colors for light, dark and high contrast, computed from your accent color, plus the sizes. There is no framework and no rule for controls; how to connect the variables is in [designarche/references/web-theme.md](designarche/references/web-theme.md).
+
 ## Development
 
 ```bash
@@ -129,14 +131,14 @@ venv/bin/python -m ruff check .
 venv/bin/python gallery.py dark
 ```
 
-The tests cover the theme (contrast, icons, switching), the generator, the Rust theme (built and run with rustc, clippy and rustfmt when they are installed), the contrast script, and the skill folder itself (it must work when copied alone and follow the Agent Skills format).
+The tests cover the theme (contrast, icons, switching), the generator, the Rust theme (built and run with rustc, clippy and rustfmt when they are installed), the web theme's CSS, the contrast script, and the skill folder itself (it must work when copied alone and follow the Agent Skills format).
 
 ## Status
 
 - Checked on Windows 11 with Claude Code, including audits of a PySide6 app and a web app.
 - Codex reads the same Agent Skills format; installing in Codex has not been tried yet.
 - CI runs the test suite on Windows, Linux and macOS (15 on Intel, 26 on Apple Silicon). Three PySide6 apps (theme 2.0.3) and one Rust app (theme 2.1.1) have also run on macOS 26 in an Intel virtual machine. The theme has not been checked on a physical Mac.
-- The theme is version 2.1.3, for PySide6 and Rust. Web and Flutter theme generators are planned, in that order.
+- The theme is version 2.2.0, for PySide6, Rust and the web. The web theme has been checked on a test page in Edge and Firefox, not in a real app yet. A Flutter theme generator is planned.
 
 ## Help and contributing
 

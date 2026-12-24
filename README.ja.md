@@ -121,6 +121,8 @@ theme.apply_theme(app, "system")  # "system"、"dark" または "light"
 
 Rust アプリでは `--rust src/theme.rs` で純粋な Rust ファイルを一つ生成します（OS 呼び出しなし、std のみ）。アプリが渡すシステム色から `derive` が同じ色を求め、サイズの値も含みます。コントロールはアプリが自分で描きます。入力とどの色をどこに使うかは [designarche/references/rust-theme.md](designarche/references/rust-theme.md) にあります。
 
+Web アプリ、サイト、ブラウザー拡張では `--css public/arche.css --accent 0066ff` で変数だけの CSS ファイルを一つ生成します。アプリのアクセントカラーから計算したライト・ダーク・ハイコントラストの色とサイズの値が入ります。フレームワークは不要で、コントロールの見た目のルールは含みません。変数のつなぎ方は [designarche/references/web-theme.md](designarche/references/web-theme.md) にあります。
+
 ## 開発
 
 ```bash
@@ -131,14 +133,14 @@ venv/bin/python -m ruff check .
 venv/bin/python gallery.py dark
 ```
 
-テストはテーマ（コントラスト、アイコン、切り替え）、ジェネレーター、Rust テーマ（rustc・clippy・rustfmt があればビルドして実行）、コントラストスクリプト、そしてスキルフォルダー自体（単独でコピーしても動き、Agent Skills の仕様に従うこと）を確認します。
+テストはテーマ（コントラスト、アイコン、切り替え）、ジェネレーター、Rust テーマ（rustc・clippy・rustfmt があればビルドして実行）、Web テーマの CSS、コントラストスクリプト、そしてスキルフォルダー自体（単独でコピーしても動き、Agent Skills の仕様に従うこと）を確認します。
 
 ## 状態
 
 - Windows 11 と Claude Code で確認済みです。PySide6 アプリ 1 つと Web アプリ 1 つの監査も含みます。
 - Codex も同じ Agent Skills 形式を読みますが、Codex へのインストールはまだ試していません。
 - CI は Windows、Linux、macOS（Intel は 15、Apple Silicon は 26）でテストを実行します。PySide6 アプリ 3 つ（テーマ 2.0.3）と Rust アプリ 1 つ（テーマ 2.1.1）は、Intel 仮想マシンの macOS 26 でも動かしました。実機の Mac でテーマは確認していません。
-- テーマのバージョンは 2.1.3 で、PySide6 と Rust に対応しています。Web、Flutter のテーマジェネレーターをこの順で追加する予定です。
+- テーマのバージョンは 2.2.0 で、PySide6、Rust、Web に対応しています。Web テーマは Edge と Firefox のテスト用ページで確認しましたが、実際のアプリにはまだ適用していません。Flutter のテーマジェネレーターを追加する予定です。
 
 ## ヘルプと貢献
 
