@@ -137,7 +137,7 @@ venv/bin/python gallery.py dark
 
 - 已在 Windows 11 和 Claude Code 上验证，包括对一个 PySide6 应用和一个网页应用的审查。
 - Codex 读取同样的 Agent Skills 格式，但还没有实际在 Codex 中安装试过。
-- macOS 和 Linux 在 CI 中运行测试；主题还没有在真机 Mac 上检查过。
+- CI 在 Windows、Linux 和 macOS（Intel 为 15，Apple Silicon 为 26）上运行测试。三个 PySide6 应用（主题 2.0.3）和一个 Rust 应用（主题 2.1.1）也在 Intel 虚拟机的 macOS 26 上运行过。主题还没有在真机 Mac 上检查过。
 - 主题版本为 2.1.2，支持 PySide6 和 Rust。计划依次加入网页、Flutter 的主题生成器。
 
 ## 帮助与贡献

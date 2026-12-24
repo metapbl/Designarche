@@ -10,7 +10,7 @@ Targets: Python 3.10 or later, PySide6 6.8 or later. Detecting high contrast nee
 
 `python` below is the app's virtual-environment Python: `venv\Scripts\python` on Windows, `venv/bin/python` on macOS and Linux.
 
-The macOS steps come from documentation and have not been run on a real Mac. The first time you use them, report the step 5 results together with that fact.
+Apps with this theme have been checked on macOS 26 in an Intel virtual machine, not on a physical Mac. The macOS screenshot commands in step 5 come from documentation. The first time you use them, report the results together with that fact.
 
 If the app already has a theme file with `Arche Light/Dark` or the older `Graphite/Paper` near its first line, go to **Update** at the end.
 
@@ -164,7 +164,7 @@ The layout and behavior rules are in [desktop.md](desktop.md) (**Help window**).
 - To put the text on the window background, use `theme.qss("QTextBrowser { background: @surface; border: none; }")` on the browser itself.
 - `QMenu` hides the tooltips of its items; call `menu.setToolTipsVisible(True)` if they describe the commands.
 - On macOS, Qt 6.11.3 did not register the Help menu with the system, so Shift+Cmd+/ did nothing. Qt has no call for it: once the window is active, find the menu in `NSApp.mainMenu` by its current title and pass it to `NSApp`'s `setHelpMenu:` through the Objective-C runtime (`ctypes` is enough). Check the shortcut on a real Mac, also after a language change; offscreen tests do not catch this.
-- On macOS, set F1 as the shortcut of the Help menu item (`action.setShortcut`); a `QShortcut` on the window did not fire on a real Mac (macOS 13). Do not set both: with the same key in two places, neither runs.
+- On macOS, set F1 as the shortcut of the Help menu item (`action.setShortcut`); a `QShortcut` on the window did not fire on macOS 13. Do not set both: with the same key in two places, neither runs.
 
 ## Color names
 
