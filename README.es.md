@@ -140,7 +140,7 @@ Las pruebas cubren el tema (contraste, iconos, cambio de modo), el generador, el
 - Comprobado en Windows 11 con Claude Code, incluidas auditorías de una app de PySide6 y de una app web.
 - Codex lee el mismo formato Agent Skills; todavía no se ha probado la instalación en Codex.
 - CI ejecuta las pruebas en Windows, Linux y macOS (15 en Intel, 26 en Apple Silicon). Tres apps PySide6 (tema 2.0.3) y una app Rust (tema 2.1.1) también se han ejecutado en macOS 26 en una máquina virtual Intel. El tema no se ha comprobado en un Mac físico.
-- El tema está en la versión 2.2.0, para PySide6, Rust y la web. El tema web se ha comprobado con una página de prueba en Edge y Firefox, todavía no en una app real. Está previsto un generador de tema para Flutter.
+- El tema está en la versión 2.2.0, para PySide6, Rust y la web. El tema web se usa en pantallas de una app web y dos extensiones del navegador. Sus colores de alto contraste se han comprobado por emulación en Edge y Firefox, todavía no con un tema de contraste real de Windows. Está previsto un generador de tema para Flutter.
 
 ## Ayuda y contribuciones
 

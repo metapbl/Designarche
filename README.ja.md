@@ -140,7 +140,7 @@ venv/bin/python gallery.py dark
 - Windows 11 と Claude Code で確認済みです。PySide6 アプリ 1 つと Web アプリ 1 つの監査も含みます。
 - Codex も同じ Agent Skills 形式を読みますが、Codex へのインストールはまだ試していません。
 - CI は Windows、Linux、macOS（Intel は 15、Apple Silicon は 26）でテストを実行します。PySide6 アプリ 3 つ（テーマ 2.0.3）と Rust アプリ 1 つ（テーマ 2.1.1）は、Intel 仮想マシンの macOS 26 でも動かしました。実機の Mac でテーマは確認していません。
-- テーマのバージョンは 2.2.0 で、PySide6、Rust、Web に対応しています。Web テーマは Edge と Firefox のテスト用ページで確認しましたが、実際のアプリにはまだ適用していません。Flutter のテーマジェネレーターを追加する予定です。
+- テーマのバージョンは 2.2.0 で、PySide6、Rust、Web に対応しています。Web テーマは Web アプリ 1 つとブラウザー拡張 2 つの一部の画面で使っています。ハイコントラストの色は Edge と Firefox のエミュレーションで確認しましたが、実際の Windows のコントラスト テーマではまだ確認していません。Flutter のテーマジェネレーターを追加する予定です。
 
 ## ヘルプと貢献
 

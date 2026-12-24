@@ -117,7 +117,7 @@ Popup and options pages are the extension's own pages: use the default `:root`. 
 ## 7. Check
 
 1. Light and dark by the system setting, then `data-theme` against it (light on a dark system and the other way round).
-2. High contrast in a real browser: Windows Settings > Accessibility > Contrast themes. Read every filled button and selected row, and Tab through the page to see the focus ring. Playwright's `forcedColors: "active"` is a good stand-in on ordinary pages, but on `chrome-extension://` pages it switches the media query without forcing any color, so broken controls look fine there; open the same HTML file through `file://` instead.
+2. High contrast in a real browser: Windows Settings > Accessibility > Contrast themes. Read every filled button and selected row, and Tab through the page to see the focus ring. Playwright's `forcedColors: "active"` is a good stand-in on ordinary pages, but on `chrome-extension://` pages it switches the media query without forcing any color, so broken controls look fine there; open the same HTML file through `file://` instead. If scripts draw the page, save the rendered HTML and open that; it shows only the state at that moment.
 3. For an extension on another site: open a page, show the element, and confirm that the page's own colors did not change.
 4. Everything in the **Check** section of web.md.
 
