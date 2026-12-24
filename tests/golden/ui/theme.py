@@ -116,12 +116,8 @@ def _ratio(a: str, b: str) -> float:
 
 def _mix(a: str, b: str, t: float) -> str:
     """a 에서 b 쪽으로 t 만큼 섞은 색."""
-    ca, cb = QColor(a), QColor(b)
-    return QColor(
-        round(ca.red() + (cb.red() - ca.red()) * t),
-        round(ca.green() + (cb.green() - ca.green()) * t),
-        round(ca.blue() + (cb.blue() - ca.blue()) * t),
-    ).name()
+    pairs = [(int(a[i:i + 2], 16), int(b[i:i + 2], 16)) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in pairs)
 
 
 def _readable(start: str, toward: str, backgrounds: list[str], minimum: float = 4.5) -> str:
@@ -138,18 +134,11 @@ def _ink(background: str, candidates: list[str]) -> str:
     return max(candidates, key=lambda c: _ratio(c, background))
 
 
-def derive(palette: QPalette, contrast: bool) -> dict[str, str]:
-    """시스템 팔레트에서 색 이름 전부를 만든다. 색 값은 팔레트와 TOKENS(의미 색 기준값)에서만 온다."""
-    role = QPalette.ColorRole
-
-    def get(r: QPalette.ColorRole, group: QPalette.ColorGroup = QPalette.ColorGroup.Active) -> str:
-        """macOS는 반투명 색을 준다(꺼진 글자 = 옅은 검정). 투명도를 버리면 검게 나오므로 창 바탕에 섞는다."""
-        c = palette.color(group, r)
-        return _mix(palette.color(role.Window).name(), c.name(), c.alphaF())
-
-    surface, base, text, button = get(role.Window), get(role.Base), get(role.WindowText), get(role.Button)
-    highlight, on_highlight, link = get(role.Highlight), get(role.HighlightedText), get(role.Link)
-    faint = get(role.WindowText, QPalette.ColorGroup.Disabled)
+def derive_colors(system: dict[str, str], contrast: bool, tokens: dict[str, str]) -> dict[str, str]:
+    """시스템 색(System 이름 8개)에서 색 이름 전부를 만든다. 색 값은 system 과 tokens(의미 색 기준값)에서만 온다."""
+    surface, base, text, button = system["surface"], system["base"], system["text"], system["button"]
+    highlight, on_highlight, link = system["highlight"], system["on_highlight"], system["link"]
+    faint = system["faint"]
     if contrast:
         # 고대비 테마는 색 몇 개뿐이다. 중간 톤과 의미 색을 만들지 않고 글자색·바탕색을 그대로 쓴다 (D060, D061)
         return {
@@ -181,7 +170,7 @@ def derive(palette: QPalette, contrast: bool) -> dict[str, str]:
             _ratio(on_accent, accent), _ratio(on_accent, accent2)
         ) >= 4.5:
             break
-    semantic = {name: _readable(value, text, [base, surface]) for name, value in TOKENS.items()}
+    semantic = {name: _readable(value, text, [base, surface]) for name, value in tokens.items()}
     return {
         "base": base, "surface": surface, "raised": raised, "btn": button, "btn2": btn2,
         "line": line, "line2": line2, "track": line2, "text": text, "text2": text2, "muted": muted, "faint": faint,
@@ -189,6 +178,23 @@ def derive(palette: QPalette, contrast: bool) -> dict[str, str]:
         "sel": sel, "on_sel": text, "ext": _readable(link, text, [base, surface]),
         **semantic, "on_danger": _ink(semantic["danger"], inks),
     }
+
+
+def derive(palette: QPalette, contrast: bool) -> dict[str, str]:
+    """시스템 팔레트에서 색 이름 전부를 만든다."""
+    role = QPalette.ColorRole
+
+    def get(r: QPalette.ColorRole, group: QPalette.ColorGroup = QPalette.ColorGroup.Active) -> str:
+        """macOS는 반투명 색을 준다(꺼진 글자 = 옅은 검정). 투명도를 버리면 검게 나오므로 창 바탕에 섞는다."""
+        c = palette.color(group, r)
+        return _mix(palette.color(role.Window).name(), c.name(), c.alphaF())
+
+    system = {
+        "surface": get(role.Window), "base": get(role.Base), "text": get(role.WindowText), "button": get(role.Button),
+        "highlight": get(role.Highlight), "on_highlight": get(role.HighlightedText), "link": get(role.Link),
+        "faint": get(role.WindowText, QPalette.ColorGroup.Disabled),
+    }
+    return derive_colors(system, contrast, TOKENS)
 
 
 def _contrast_requested(app: QApplication) -> bool:

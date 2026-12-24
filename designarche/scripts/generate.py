@@ -17,11 +17,14 @@ def relative(value: str) -> PurePosixPath:
 
 
 def render() -> str:
-    """원본 theme.py 에서 tokens.json 읽기만 값으로 바꾼다. 아이콘은 테마가 실행 중에 만든다 (D064)."""
+    """원본 theme.py 에 색 계산(colors.py)과 tokens.json 값을 넣어 파일 하나로 만든다. 아이콘은 테마가 실행 중에 만든다 (D064)."""
     code = (SOURCE / "theme.py").read_text(encoding="utf-8")
     tokens = json.loads((SOURCE / "tokens.json").read_text(encoding="utf-8"))
     version = (SOURCE / "__init__.py").read_text(encoding="utf-8").split('"')[1]
+    colors = (SOURCE / "colors.py").read_text(encoding="utf-8")
     for old, new in (
+        (next(line for line in code.splitlines(keepends=True) if line.startswith("from .colors import")) + "\n", ""),
+        ("def derive(", colors[colors.index("def "):] + "\n\ndef derive("),
         ("import json\n", ""),
         (
             "# 색 원본은 tokens.json. 창별 QSS 는",
