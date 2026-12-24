@@ -32,12 +32,24 @@ Load the file before the app's own styles, then point the app's variables at it,
   --panel: var(--arche-base);
   --ink: var(--arche-text);
   --accent: var(--arche-accent);
+  --link: var(--arche-ext);
 }
 ```
+
+If the app uses its accent variable for link text too, give links their own variable as above: `ext` is made for text and reads more easily than `accent`, which only just meets 4.5:1 on some backgrounds.
 
 Delete the app's own dark value for every variable you connect; the theme switches it. A leftover dark rule keeps overriding the theme.
 
 The file also sets `color-scheme`, so scroll bars and unstyled form controls follow the mode as soon as it loads. Check them if the app did not set `color-scheme` before.
+
+`<meta name="theme-color">` colors the browser's own bar and cannot read variables. If the app has one, give it the `surface` values, which are the same for every accent:
+
+```html
+<meta name="theme-color" content="#f0f0f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)">
+```
+
+These follow the system only. If the user can choose the mode (section 4), the script that sets `data-theme` must also set the `content` of both tags.
 
 If the app keeps its own background, do not assume the text still reads: the 4.5:1 is computed against `surface` and `base` only. Check each text color on that background with `scripts/contrast.py`.
 
@@ -62,6 +74,8 @@ Names are the PySide6 and Rust names with `--arche-` in front and `-` for `_`.
 | Status text | `success`, `warn`, `danger` on `base` or `surface` | | | |
 
 Focus: `:focus-visible { outline: var(--arche-focus-ring) solid var(--arche-accent); outline-offset: 2px; }`.
+
+The table assumes controls on a `surface` page. If the app's cards are filled with `base`, use `surface` as the background of the buttons and text inputs inside them, so that they stand out from the card.
 
 `line` and `line2` are for separators. They are too faint to be the only sign of a control, which is why inputs use `muted`.
 
