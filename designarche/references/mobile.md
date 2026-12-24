@@ -50,7 +50,7 @@ Web or wrong-platform habits
 1. Screenshots of the key screens in every appearance the app supports (light and dark, or the only one), on a phone size and, if the app supports it, a tablet size.
    - If you can run a simulator or emulator, capture from it (Xcode's simulator, the Android emulator, or the framework's test screenshot tooling).
    - If you cannot, ask the user for those screenshots, and judge the rest from the code.
-2. Contrast for each text color on its background with `python scripts/contrast.py <text> <background>`, in both appearances.
+2. Contrast for each text color on its background with `python scripts/contrast.py "<text>" "<background>"`, in both appearances.
 3. Large text: the largest accessibility text size (iOS) or font scale 200% (Android); nothing clips or overlaps.
 4. Screen reader: every control has a label and the reading order makes sense (VoiceOver, TalkBack), as far as you can check from the code or the user's run.
 5. Walk the Slop signs above and in slop-signs.md against the screenshots and the code.

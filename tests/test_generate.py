@@ -111,6 +111,20 @@ def test_paths_outside_project_are_refused(tmp_path, bad):
     assert not list(tmp_path.iterdir())
 
 
+def test_link_out_of_the_project_is_refused(tmp_path):
+    # 프로젝트 안의 폴더가 바깥으로 이어진 링크여도 바깥에 쓰지 않는다
+    project, outside = tmp_path / "app", tmp_path / "outside"
+    project.mkdir()
+    outside.mkdir()
+    if sys.platform == "win32":
+        import _winapi
+        _winapi.CreateJunction(str(outside), str(project / "ui"))  # symlink 와 달리 관리자 권한이 필요 없다
+    else:
+        (project / "ui").symlink_to(outside)
+    assert generate(project).returncode != 0
+    assert not list(outside.iterdir())
+
+
 def test_non_utf8_console_does_not_crash(tmp_path):
     # 영어 Windows 콘솔(cp1252)에서 한글 경로를 출력하다 종료 코드 1 이 나던 문제 (CI windows 3.10)
     env = {**os.environ, "PYTHONIOENCODING": "cp1252"}

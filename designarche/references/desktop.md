@@ -84,7 +84,7 @@ Generic look
 1. Screenshots of the main window and the key dialogs in every color mode the app supports.
    - PySide6 with Arche Light/Dark: the screenshot step in [pyside6-theme.md](pyside6-theme.md) (step 5).
    - Other toolkits: the toolkit's own widget-grab or test screenshot feature, or the OS screenshot tool. If you cannot run the app, ask the user for screenshots of each mode.
-2. Contrast for each text role on each surface with `python scripts/contrast.py <text> <background>`.
+2. Contrast for each text role on each surface with `python scripts/contrast.py "<text>" "<background>"`.
 3. Keyboard pass: reach and use every control with Tab, Shift+Tab, Enter, Space and Esc; check menus and shortcuts.
 4. Open the app at a larger display scaling, at a larger system text size where the toolkit supports it, and in high-contrast mode (Windows) if the platform has it; nothing may be cut off or invisible.
 5. Walk the Slop signs above and in slop-signs.md against the screenshots and the code.

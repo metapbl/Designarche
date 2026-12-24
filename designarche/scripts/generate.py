@@ -90,6 +90,8 @@ def main() -> None:
     if len(outputs) == 2 and outputs[0][0].resolve() == outputs[1][0].resolve():
         sys.exit(f"--theme and --rust name the same file: {outputs[0][0]}")
     for target, _ in outputs:
+        if not target.resolve().is_relative_to(args.project.resolve()):  # 프로젝트 안의 링크가 바깥을 가리킴
+            sys.exit(f"Leads outside the project through a link: {target}")
         if target.exists() and not args.force:
             sys.exit(f"Already exists, stopping (use --force to overwrite):\n{target}")
 

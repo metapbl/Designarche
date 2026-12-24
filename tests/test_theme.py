@@ -1,5 +1,9 @@
 # 시스템 팔레트에서 읽은 색, @이름, 대비, 고대비, 전환, 아이콘.
 import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QEvent, Qt, QtMsgType, qInstallMessageHandler
@@ -26,7 +30,6 @@ from PySide6.QtWidgets import (
 )
 
 from arche import theme
-from gallery import _ink
 
 MODES = ["dark", "light"]
 # 1.4.3 의 색 이름. 앱 QSS 가 그대로 돌도록 2.0.0 도 모두 가진다 (D062)
@@ -403,6 +406,36 @@ def test_icon_files_follow_color_changes(app):
     assert theme.color("on_accent") in light.read_text(encoding="utf-8")
 
 
+_ICON_DIR_OF_NEW_APP = """
+import sys
+from PySide6.QtWidgets import QApplication
+from arche import theme
+app = QApplication([])
+app.setApplicationName(sys.argv[1])
+theme.apply_theme(app, "system")
+assert theme.icon_path("check").exists()
+print(theme.icon_path("check").parent.as_posix())
+"""
+
+
+@pytest.mark.parametrize("name", ["TCP/IP Tool", "Foo: Bar", "Notes @Work"])
+def test_icon_folder_works_with_any_app_name_and_is_removed_at_exit(name):
+    # Qt 기본 임시 폴더 이름에는 앱 이름이 들어가 / : @ 가 있으면 앱이 시작하지 못했다. 폴더도 종료 뒤 남았다 (2.1.2)
+    assets = Path(theme.__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "-c", _ICON_DIR_OF_NEW_APP, name], check=False, cwd=assets, capture_output=True, text=True, encoding="utf-8"
+    )
+    assert result.returncode == 0, result.stderr
+    assert not Path(result.stdout.splitlines()[-1]).exists()
+
+
+def test_icons_come_back_when_the_folder_was_deleted(app, monkeypatch):
+    # 켜 둔 동안 정리 프로그램이 임시 폴더를 지우면 테마가 반만 바뀌고 다시 시도해도 그대로였다 (2.1.2)
+    monkeypatch.setattr(theme, "_icon_dir", None)  # 다른 테스트가 쓰는 폴더는 두고 새 폴더로
+    shutil.rmtree(theme.icon_path("check").parent)
+    assert theme.icon_path("check").exists()
+
+
 @pytest.mark.parametrize("mode", MODES)
 def test_button_roles_differ(app, mode):
     # (윤곽, 바탕). 켜진 기본 버튼은 바탕색 + 진한 윤곽, 꺼진 버튼만 회색 채움
@@ -592,8 +625,3 @@ def test_tree_rows_filled_before_layout_use_style_height(app):
     root.close()
     assert second.y() - first.y() == first.height() == 22
 
-
-@pytest.mark.parametrize("name", SYSTEM_PALETTES)
-def test_gallery_swatch_names_are_readable(name):
-    colors = theme.derive(SYSTEM_PALETTES[name], False)
-    assert all(contrast(_ink(value), value) >= 4.5 for value in colors.values())

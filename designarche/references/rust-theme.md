@@ -123,4 +123,4 @@ Notes from a first Win32 app built on this theme. The theme stays values only; t
 
 ## Update
 
-The first line names the version (`Arche Light/Dark theme 2.1.1 for Rust`). To update, regenerate with `--force` and run `cargo test` and `cargo clippy`. Within 2.x the names and constants stay; a change to them raises the major version.
+The first line names the version (`Arche Light/Dark theme 2.1.2 for Rust`). To update, regenerate with `--force` and run `cargo test` and `cargo clippy`. Within 2.x the names and constants stay; a change to them raises the major version.

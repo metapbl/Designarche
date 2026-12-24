@@ -71,7 +71,7 @@ A screen passes when it has no `must-fix` left.
 Run after a build or a fix.
 
 1. Take screenshots of every color mode the app has (dark and light, or the only one it has), as the platform file's Check section describes.
-2. Measure contrast for each text color on its background with `python scripts/contrast.py <text color> <background color>` (paths are relative to this skill folder). Normal text needs 4.5:1; large text and meaningful icons need 3:1, and so does a control's boundary when that boundary is what makes the control recognizable.
+2. Measure contrast for each text color on its background with `python scripts/contrast.py "#777777" "#ffffff"` (text color, then background color; keep the quotes, or the shell drops everything after `#`; paths are relative to this skill folder). Normal text needs 4.5:1; large text and meaningful icons need 3:1, and so does a control's boundary when that boundary is what makes the control recognizable.
 3. Go through the platform file's Check list.
 4. The result passes when no `must-fix` is left. Otherwise list what remains, including new `must-fix` findings the check uncovered, and ask before fixing again; fix only what the user approves and run Check once more. Do not loop on your own.
 5. If a check could not run (no screenshot tool, no display, a platform you cannot run), do not report a pass for it. You may review the code instead (for example the reduced-motion rules or the tab order), but say that it was reviewed, not run, and list everything that was not checked.

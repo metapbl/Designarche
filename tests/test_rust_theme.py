@@ -9,24 +9,16 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtGui import QColor, QPalette
+from test_generate import _SOURCE, generate
 
 from arche import theme
 
-_REPO = Path(__file__).resolve().parent.parent
-_GENERATE = _REPO / "designarche" / "scripts" / "generate.py"
-_SOURCE = _REPO / "designarche" / "assets" / "arche"
 _REQUIRE = os.environ.get("DESIGNARCHE_REQUIRE_RUST") == "1"  # CI: 도구가 없으면 skip 대신 실패
 # MyWinTweaks 의 workspace lint (2026-12-07): 생성 파일이 그 앱에서 경고를 내면 안 된다
 _CLIPPY = [
     "-D", "warnings", "-W", "clippy::all", "-W", "clippy::pedantic", "-W", "clippy::unwrap_used",
     "-W", "clippy::allow_attributes_without_reason", "-W", "clippy::wildcard_enum_match_arm", "-D", "unsafe_code",
 ]
-
-
-def generate(project: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, str(_GENERATE), str(project), *args], check=False, capture_output=True, text=True, encoding="utf-8"
-    )
 
 
 def _tool(name: str) -> str:

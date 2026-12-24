@@ -57,7 +57,7 @@ Windows (PowerShell):
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse Designarche\designarche "$HOME\.claude\skills\designarche"
+Copy-Item -Recurse -Force Designarche\designarche "$HOME\.claude\skills"
 ```
 
 Для Codex используйте `~/.agents/skills` вместо `~/.claude/skills`. Затем начните новую сессию агента; в списке навыков должен появиться `designarche`.
@@ -138,7 +138,7 @@ venv/bin/python gallery.py dark
 - Проверено в Windows 11 с Claude Code, включая аудит одного приложения на PySide6 и одного веб-приложения.
 - Codex читает тот же формат Agent Skills; установку в Codex ещё не пробовали.
 - macOS и Linux запускают тесты в CI; на настоящем Mac тему ещё не проверяли.
-- Версия темы — 2.1.1, для PySide6 и Rust. Генераторы тем для веба и Flutter запланированы в этом порядке.
+- Версия темы — 2.1.2, для PySide6 и Rust. Генераторы тем для веба и Flutter запланированы в этом порядке.
 
 ## Помощь и участие
 

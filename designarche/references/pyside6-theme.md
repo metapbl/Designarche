@@ -2,7 +2,7 @@
 
 Applies or updates the Arche Light/Dark theme in a PySide6 desktop app or a PyInstaller exe/app project on Windows or macOS. The theme follows the system colors and high contrast: it reads every color from the OS palette at runtime and holds no fixed light or dark colors of its own.
 
-The app gets only one theme file (default `ui/theme.py`). The check, radio and arrow icons are drawn in the current colors into a temporary folder at runtime, which Qt removes when the app exits. Nothing in the app names this skill or its source folder, so the file reads as part of the app.
+The app gets only one theme file (default `ui/theme.py`). The check, radio and arrow icons are drawn in the current colors into a temporary folder at runtime, which the theme removes when the app exits. Nothing in the app names this skill or its source folder, so the file reads as part of the app.
 
 Paths below are relative to this skill folder: the generator is `scripts/generate.py`, the theme source is `assets/arche/`. Write `<skill>` for this skill folder's absolute path when you run a command from the app.
 

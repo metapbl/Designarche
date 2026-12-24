@@ -57,7 +57,7 @@ Windows（PowerShell）：
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse Designarche\designarche "$HOME\.claude\skills\designarche"
+Copy-Item -Recurse -Force Designarche\designarche "$HOME\.claude\skills"
 ```
 
 Codex 请把 `~/.claude/skills` 换成 `~/.agents/skills`。之后新开一个助手会话，技能列表里应能看到 `designarche`。
@@ -138,7 +138,7 @@ venv/bin/python gallery.py dark
 - 已在 Windows 11 和 Claude Code 上验证，包括对一个 PySide6 应用和一个网页应用的审查。
 - Codex 读取同样的 Agent Skills 格式，但还没有实际在 Codex 中安装试过。
 - macOS 和 Linux 在 CI 中运行测试；主题还没有在真机 Mac 上检查过。
-- 主题版本为 2.1.1，支持 PySide6 和 Rust。计划依次加入网页、Flutter 的主题生成器。
+- 主题版本为 2.1.2，支持 PySide6 和 Rust。计划依次加入网页、Flutter 的主题生成器。
 
 ## 帮助与贡献
 

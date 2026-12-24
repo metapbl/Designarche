@@ -1,7 +1,7 @@
 """WCAG 2.2 contrast ratio of two colors.
 
-Usage: python contrast.py <text color> <background color>
-Colors are #rgb or #rrggbb. Prints the ratio and whether it meets
+Usage: python contrast.py "<text color>" "<background color>"
+Colors are #rgb or #rrggbb, in quotes: shells read a bare # as a comment. Prints the ratio and whether it meets
 4.5:1 (normal text) and 3:1 (large text, icons, control boundaries).
 """
 

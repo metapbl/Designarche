@@ -57,7 +57,7 @@ Windows (PowerShell):
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse Designarche\designarche "$HOME\.claude\skills\designarche"
+Copy-Item -Recurse -Force Designarche\designarche "$HOME\.claude\skills"
 ```
 
 Codex는 `~/.claude/skills` 대신 `~/.agents/skills`를 씁니다. 설치한 뒤 에이전트 세션을 새로 시작하면 스킬 목록에 `designarche`가 보입니다.
@@ -138,7 +138,7 @@ venv/bin/python gallery.py dark
 - Windows 11과 Claude Code에서 확인했습니다. PySide6 앱 하나와 웹앱 하나의 감사도 포함합니다.
 - Codex도 같은 Agent Skills 형식을 읽지만, Codex에 설치해 보지는 않았습니다.
 - macOS와 Linux는 CI에서 테스트를 돌립니다. 실제 Mac에서 테마를 확인하지는 않았습니다.
-- 테마 버전은 2.1.1이고 PySide6 와 Rust 를 지원합니다. 웹, Flutter 테마 생성기를 이 순서로 더할 계획입니다.
+- 테마 버전은 2.1.2이고 PySide6 와 Rust 를 지원합니다. 웹, Flutter 테마 생성기를 이 순서로 더할 계획입니다.
 
 ## 도움과 기여
 

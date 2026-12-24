@@ -57,7 +57,7 @@ Windows（PowerShell）：
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse Designarche\designarche "$HOME\.claude\skills\designarche"
+Copy-Item -Recurse -Force Designarche\designarche "$HOME\.claude\skills"
 ```
 
 Codex では `~/.claude/skills` の代わりに `~/.agents/skills` を使います。その後エージェントのセッションを新しく始めると、スキル一覧に `designarche` が表示されます。
@@ -138,7 +138,7 @@ venv/bin/python gallery.py dark
 - Windows 11 と Claude Code で確認済みです。PySide6 アプリ 1 つと Web アプリ 1 つの監査も含みます。
 - Codex も同じ Agent Skills 形式を読みますが、Codex へのインストールはまだ試していません。
 - macOS と Linux は CI でテストを実行します。実機の Mac でテーマは確認していません。
-- テーマのバージョンは 2.1.1 で、PySide6 と Rust に対応しています。Web、Flutter のテーマジェネレーターをこの順で追加する予定です。
+- テーマのバージョンは 2.1.2 で、PySide6 と Rust に対応しています。Web、Flutter のテーマジェネレーターをこの順で追加する予定です。
 
 ## ヘルプと貢献
 
