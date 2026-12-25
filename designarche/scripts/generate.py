@@ -151,6 +151,8 @@ def main() -> None:
     parser.add_argument("--force", action="store_true", help="overwrite files that already exist")
     args = parser.parse_args()
 
+    if "" in (args.theme, args.rust, args.css):  # 비어 있는 셸 변수. 기본값으로 가서 다른 파일을 덮어쓰지 않게
+        sys.exit("--theme, --rust and --css need a file path")
     if not args.css and (args.accent or args.scope):
         sys.exit("--accent and --scope need --css")
 

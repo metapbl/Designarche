@@ -112,6 +112,13 @@ def test_paths_outside_project_are_refused(tmp_path, bad):
     assert not list(tmp_path.iterdir())
 
 
+@pytest.mark.parametrize("option", ["--theme", "--rust", "--css"])
+def test_empty_path_is_refused(tmp_path, option):
+    # 비어 있는 셸 변수가 넘어오면 기본값으로 가서 앱의 ui/theme.py 를 덮어쓰던 문제
+    assert generate(tmp_path, option, "", "--force").returncode != 0
+    assert not list(tmp_path.iterdir())
+
+
 def test_link_out_of_the_project_is_refused(tmp_path):
     # 프로젝트 안의 폴더가 바깥으로 이어진 링크여도 바깥에 쓰지 않는다
     project, outside = tmp_path / "app", tmp_path / "outside"
