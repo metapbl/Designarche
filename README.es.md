@@ -121,7 +121,7 @@ Los nombres de color, los roles de botón, la conexión con los ajustes y los pa
 
 Para una app en Rust, `--rust src/theme.rs` genera en su lugar un único archivo de Rust puro (sin llamadas al sistema, solo std): su `derive` da los mismos colores a partir de los colores del sistema que le pasa la app, e incluye los tamaños. La app dibuja sus propios controles; las entradas y qué color va en cada sitio están en [designarche/references/rust-theme.md](designarche/references/rust-theme.md).
 
-Para una app web, un sitio o una extensión del navegador, `--css public/arche.css --accent 0066ff` genera un único archivo CSS de variables: los colores para los modos claro, oscuro y de alto contraste, calculados a partir del color de énfasis de la app, y los tamaños. No necesita ningún framework ni incluye reglas para los controles; cómo conectar las variables está en [designarche/references/web-theme.md](designarche/references/web-theme.md).
+Para una app web, un sitio o una extensión del navegador, `--css public/arche.css --accent 0066ff` genera un único archivo CSS de variables: los colores para los modos claro, oscuro y de alto contraste, y los tamaños. El color de énfasis de la app se ajusta cuando hace falta para que se lea bien. No necesita ningún framework ni incluye reglas para los controles; cómo conectar las variables está en [designarche/references/web-theme.md](designarche/references/web-theme.md).
 
 ## Desarrollo
 

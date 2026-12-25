@@ -119,7 +119,7 @@ Color names, button roles, settings and PyInstaller steps are in [designarche/re
 
 For a Rust app, `--rust src/theme.rs` writes one pure Rust file instead (no OS calls, std only) whose `derive` gives the same colors from the system colors the app passes in, plus the sizes. The app paints its own controls; inputs and a table of which color goes where are in [designarche/references/rust-theme.md](designarche/references/rust-theme.md).
 
-For a web app, site or browser extension, `--css public/arche.css --accent 0066ff` writes one CSS file of variables: colors for light, dark and high contrast, computed from your accent color, plus the sizes. There is no framework and no rule for controls; how to connect the variables is in [designarche/references/web-theme.md](designarche/references/web-theme.md).
+For a web app, site or browser extension, `--css public/arche.css --accent 0066ff` writes one CSS file of variables: colors for light, dark and high contrast, plus the sizes. Your accent color is adjusted where needed to stay readable. There is no framework and no rule for controls; how to connect the variables is in [designarche/references/web-theme.md](designarche/references/web-theme.md).
 
 ## Development
 

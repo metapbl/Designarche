@@ -121,7 +121,7 @@ theme.apply_theme(app, "system")  # "system"、"dark" または "light"
 
 Rust アプリでは `--rust src/theme.rs` で純粋な Rust ファイルを一つ生成します（OS 呼び出しなし、std のみ）。アプリが渡すシステム色から `derive` が同じ色を求め、サイズの値も含みます。コントロールはアプリが自分で描きます。入力とどの色をどこに使うかは [designarche/references/rust-theme.md](designarche/references/rust-theme.md) にあります。
 
-Web アプリ、サイト、ブラウザー拡張では `--css public/arche.css --accent 0066ff` で変数だけの CSS ファイルを一つ生成します。アプリのアクセントカラーから計算したライト・ダーク・ハイコントラストの色とサイズの値が入ります。フレームワークは不要で、コントロールの見た目のルールは含みません。変数のつなぎ方は [designarche/references/web-theme.md](designarche/references/web-theme.md) にあります。
+Web アプリ、サイト、ブラウザー拡張では `--css public/arche.css --accent 0066ff` で変数だけの CSS ファイルを一つ生成します。ライト・ダーク・ハイコントラストの色とサイズの値が入り、アプリのアクセントカラーは必要に応じて読みやすい明るさに調整します。フレームワークは不要で、コントロールの見た目のルールは含みません。変数のつなぎ方は [designarche/references/web-theme.md](designarche/references/web-theme.md) にあります。
 
 ## 開発
 

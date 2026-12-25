@@ -36,7 +36,7 @@ Load the file before the app's own styles, then point the app's variables at it,
 }
 ```
 
-If the app uses its accent variable for link text too, give links their own variable as above: `ext` is made for text and reads more easily than `accent`, which only just meets 4.5:1 on some backgrounds.
+If the app uses its accent variable for link text too, give links their own variable as above: `ext` is made for text, while `accent` only just meets 4.5:1 on some backgrounds. `ext` is always a blue, whatever the accent.
 
 Delete the app's own dark value for every variable you connect; the theme switches it. A leftover dark rule keeps overriding the theme.
 
@@ -71,11 +71,13 @@ Names are the PySide6 and Rust names with `--arche-` in front and `-` for `_`.
 | Card | border `line2`, title `text2` | | | |
 | Progress bar | track `line2`, fill `accent`; the percentage beside it, not on it | | | |
 | Tooltip | background `raised`, border `line2`, text `text` | | | |
-| Status text | `success`, `warn`, `danger` on `base` or `surface` | | | |
+| Status text | `success`, `warn`, `danger` on `base` or `surface`, not on `sel` | | | |
 
 Focus: `:focus-visible { outline: var(--arche-focus-ring) solid var(--arche-accent); outline-offset: 2px; }`.
 
 The table assumes controls on a `surface` page. If the app's cards are filled with `base`, use `surface` as the background of the buttons and text inputs inside them, so that they stand out from the card.
+
+`sel` is computed from the accent. With a very pale or very dark accent it can come close to `base`, so look at a selected row and mark it with more than the fill if needed.
 
 `line` and `line2` are for separators. They are too faint to be the only sign of a control, which is why inputs use `muted`.
 
@@ -98,7 +100,7 @@ When the user turns on high contrast (`forced-colors: active`), every color vari
   ```
 
   Set it on those elements only, never on the page: elsewhere the browser's forced colors are what keeps the app readable.
-- **Controls drawn only with background colors** (a switch made of a track and a knob, a color bar) vanish completely: the browser paints every background in the page color. They need `forced-color-adjust: none` too, with every part in theme variables, for example track `muted`, track when on `accent`, knob `surface`.
+- **Controls drawn only with background colors** (a switch made of a track and a knob, a color bar) can vanish completely: the browser replaces background colors that are not system colors with the page color. Give them `forced-color-adjust: none` too, with every part in theme variables, for example track `muted`, track when on `accent`, knob `surface`.
 - Edges made only of a shadow or a background tint vanish. Give such an element a border (`1px solid transparent` is enough; it becomes visible in high contrast).
 
 Status colors all become the text color, so tell states apart with words or icons as well.
@@ -109,6 +111,8 @@ A browser extension that draws on other people's pages must not touch those page
 
 - With a shadow root: `--scope :host`, and put the stylesheet inside the shadow root.
 - Without one: `--scope "#my-panel"` with the extension's own container id. Inherited styles of the page (font, line height, color) still reach the element, so set them on the container.
+
+Put the block from section 2 on that same element (`:host` or `#my-panel`), not on `:root`: the variables do not exist outside it, so a mapping on `:root` comes out empty.
 
 Load the file only while the element is shown. A stylesheet listed under `content_scripts` in the manifest goes into every page, and a page can detect the extension by creating an element with your id and reading a variable from it. Instead, let the background script read the file and pass its text to the content script, which puts it in a `<style>` inside the element.
 

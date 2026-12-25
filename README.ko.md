@@ -121,7 +121,7 @@ theme.apply_theme(app, "system")  # "system", "dark" 또는 "light"
 
 Rust 앱이라면 `--rust src/theme.rs` 가 순수 Rust 파일 하나(OS 호출 없음, std 만)를 만듭니다. 앱이 넘긴 시스템 색으로 `derive` 가 같은 색을 내고 크기 값도 담습니다. 컨트롤은 앱이 직접 그립니다. 입력과 어느 색을 어디에 쓰는지는 [designarche/references/rust-theme.md](designarche/references/rust-theme.md)에 있습니다.
 
-웹앱·사이트·브라우저 확장이라면 `--css public/arche.css --accent 0066ff` 가 변수만 담은 CSS 파일 하나를 만듭니다. 앱의 강조색으로 계산한 라이트·다크·고대비 색과 크기 값이 들어 있습니다. 프레임워크가 필요 없고 컨트롤 모양 규칙은 없습니다. 변수를 연결하는 방법은 [designarche/references/web-theme.md](designarche/references/web-theme.md)에 있습니다.
+웹앱·사이트·브라우저 확장이라면 `--css public/arche.css --accent 0066ff` 가 변수만 담은 CSS 파일 하나를 만듭니다. 라이트·다크·고대비 색과 크기 값이 들어 있고, 앱의 강조색은 필요하면 읽히는 밝기로 맞춥니다. 프레임워크가 필요 없고 컨트롤 모양 규칙은 없습니다. 변수를 연결하는 방법은 [designarche/references/web-theme.md](designarche/references/web-theme.md)에 있습니다.
 
 ## 개발
 

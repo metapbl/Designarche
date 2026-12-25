@@ -121,7 +121,7 @@ theme.apply_theme(app, "system")  # "system"、"dark" 或 "light"
 
 Rust 应用可改用 `--rust src/theme.rs`，生成一个纯 Rust 文件（不调用操作系统，只用 std）。`derive` 根据应用传入的系统颜色得出相同的颜色，文件里还有尺寸值。控件由应用自己绘制；输入以及各颜色的用途见 [designarche/references/rust-theme.md](designarche/references/rust-theme.md)。
 
-网页应用、网站或浏览器扩展可用 `--css public/arche.css --accent 0066ff`，生成一个只含变量的 CSS 文件：根据应用的强调色算出的浅色、深色和高对比度颜色，以及尺寸值。不需要框架，也不包含控件样式规则；变量的接入方法见 [designarche/references/web-theme.md](designarche/references/web-theme.md)。
+网页应用、网站或浏览器扩展可用 `--css public/arche.css --accent 0066ff`，生成一个只含变量的 CSS 文件：浅色、深色和高对比度颜色，以及尺寸值。应用的强调色会在需要时调整到易读的亮度。不需要框架，也不包含控件样式规则；变量的接入方法见 [designarche/references/web-theme.md](designarche/references/web-theme.md)。
 
 ## 开发
 
