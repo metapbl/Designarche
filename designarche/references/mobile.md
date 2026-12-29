@@ -26,6 +26,13 @@ Motion and adaptivity
 - When Reduce Motion is on, replace slides, zooms and parallax with fades or no animation.
 - Tablets get a layout built for their width (size classes, window size classes), not a stretched phone screen. Rotation and split-screen or multi-window must not break the layout.
 
+Home screen widgets
+- An Android widget may let the user make its background transparent. If it does: 0 to 100% in steps of 10, 0% (opaque) by default, alpha = 255 × (1 − transparency) rounded, and the settings show the current percentage.
+- Only the background and its border fade. Text, icons and fills that carry meaning (a warning, a selected item) stay opaque.
+- Widgets meant to match need the same background color as well as the same percentage.
+- Contrast on a see-through widget depends on the wallpaper, so no check can guarantee it. Meet the contrast rules at 0%, and say beside the setting that text may be hard to read on some wallpapers. From about 40% even pure white text on a dark widget can fall below 4.5:1, and secondary text falls sooner.
+- On iOS the system removes the background in its clear and tinted appearances. Support those instead of adding a transparency setting.
+
 ## Slop signs
 
 Accessibility
@@ -50,7 +57,7 @@ Web or wrong-platform habits
 1. Screenshots of the key screens in every appearance the app supports (light and dark, or the only one), on a phone size and, if the app supports it, a tablet size.
    - If you can run a simulator or emulator, capture from it (Xcode's simulator, the Android emulator, or the framework's test screenshot tooling).
    - If you cannot, ask the user for those screenshots, and judge the rest from the code.
-2. Contrast for each text color on its background with `python scripts/contrast.py "<text>" "<background>"`, in both appearances.
+2. Contrast for each text color on its background with `python scripts/contrast.py "<text>" "<background>"`, in both appearances. Check a widget with adjustable transparency at 0%, and report that higher settings were not verified.
 3. Large text: the largest accessibility text size (iOS) or font scale 200% (Android); nothing clips or overlaps.
 4. Screen reader: every control has a label and the reading order makes sense (VoiceOver, TalkBack), as far as you can check from the code or the user's run.
 5. Walk the Slop signs above and in slop-signs.md against the screenshots and the code.
