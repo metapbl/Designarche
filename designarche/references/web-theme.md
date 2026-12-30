@@ -77,6 +77,8 @@ Focus: `:focus-visible { outline: var(--arche-focus-ring) solid var(--arche-acce
 
 The table assumes controls on a `surface` page. If the app's cards are filled with `base`, use `surface` as the background of the buttons and text inputs inside them, so that they stand out from the card.
 
+On a web app made for phones, buttons follow "Buttons and what is not a button" in [mobile.md](mobile.md) instead of the Button row above: no visible border, and a soft fill the app defines itself. On `base` cards, `#e4e7eb` in light and `#454545` in dark work: `text` on them is 16.9:1 and 9.6:1, but `muted` in dark falls to 3.9:1, so use `text2` for small text there. Keep a transparent border for high contrast (see below).
+
 `sel` is computed from the accent. With a very pale or very dark accent it can come close to `base`, so look at a selected row and mark it with more than the fill if needed.
 
 `line` and `line2` are for separators. They are too faint to be the only sign of a control, which is why inputs use `muted`.

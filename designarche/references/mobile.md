@@ -17,6 +17,16 @@ Touch and type
 - Text follows the system text size: Dynamic Type on iOS, `sp` units on Android. Layouts must not clip or overlap at large sizes; aim to stay usable at 200%.
 - iOS body text is 17 pt by default, nothing under 11 pt. Android uses the Material type scale.
 
+Buttons and what is not a button
+- What can be pressed is filled; what cannot has no box. A row of gray outlines around buttons, table cells and labels alike leaves people guessing which ones react.
+- Secondary buttons and choice chips: a quiet neutral fill with no outline. In a native app use the platform's own (the filled tonal button on Android, the gray or tinted button on iOS). Text inputs are filled too, but in a different color from buttons, such as the page background.
+- One main action per screen or sheet gets the accent fill. An action inside a list row may be accent-colored text alone.
+- Tables, counts and labels carry no fill, border or button-like corners. The one row or cell that applies to the user may have the selection tint.
+- A disabled button loses its fill and keeps only faint text.
+- The selected tab or segment shows in more than its fill: bolder text in the primary text color, against secondary text for the rest.
+- A button known by its text needs no 3:1 boundary (WCAG 1.4.11), so the fill may be soft, but it has to be visible in light and dark on a real phone. Its text still meets 4.5:1 on the fill. A button with only an icon needs the icon at 3:1.
+- The visible button may be lower than its touch target: 36 high inside a 44 or 48 target, the rest transparent.
+
 Color and appearance
 - Colors through roles: semantic system colors on iOS, Material color roles on Android, or the app's tokens. Light and dark are both first-class, and contrast holds in both.
 - Android 12+ may use dynamic color from the wallpaper; keep a static scheme as fallback.
@@ -48,6 +58,9 @@ Accessibility
 - `must-fix` Icon buttons and images with no accessibility label, so VoiceOver or TalkBack read nothing useful — Instead: a label that says what the control does.
 - `must-fix` Content under the notch, status bar, home indicator or keyboard — Instead: honor the safe areas and keyboard insets.
 - `must-fix` System back gesture disabled or overridden — Instead: let the platform's back behavior work.
+
+Buttons
+- `should-fix` Buttons and non-buttons in the same outlined box (chips, table cells, counts, a disabled button) — Instead: fill what can be pressed and take the box off the rest.
 
 Web or wrong-platform habits
 - `should-fix` Web-shaped controls (HTML-style buttons, custom toggles, hover-only hints) — Instead: the platform's native controls.
