@@ -13,7 +13,7 @@ Platform first
 - Use the platform's icon set (SF Symbols on iOS, Material Symbols on Android), one style throughout.
 
 Touch and type
-- Touch targets at least 44 × 44 pt on iOS and 48 × 48 dp on Android, with space between neighbors.
+- Touch targets at least 44 × 44 pt on iOS and 48 × 48 dp on Android, with space between neighbors. A home screen widget with no room has one exception, below.
 - Text follows the system text size: Dynamic Type on iOS, `sp` units on Android. Layouts must not clip or overlap at large sizes; aim to stay usable at 200%.
 - iOS body text is 17 pt by default, nothing under 11 pt. Android uses the Material type scale.
 
@@ -32,11 +32,18 @@ Home screen widgets
 - Widgets meant to match need the same background color as well as the same percentage.
 - Contrast on a see-through widget depends on the wallpaper, so no check can guarantee it. Meet the contrast rules at 0%, and say beside the setting that text may be hard to read on some wallpapers. From about 40% even pure white text on a dark widget can fall below 4.5:1, and secondary text falls sooner.
 - On iOS the system removes the background in its clear and tinted appearances. Support those instead of adding a transparency setting.
+- Refresh and settings buttons on an Android widget use Material's own `refresh` and `settings` icons, unedited, each in an 18 dp box. They are signs people already know, so they look the same in every app. Do not redraw them or resize one to match the other.
+- Side by side, the two 18 dp boxes sit 8 dp apart. Get the touch area from padding on the outer sides, not from a wide gap.
+- Their touch targets are 48 × 48 dp. If the row has no room, keep the height at 48 dp and narrow only the width, to 36 dp at the least.
+- Show the update time with a word that says what it is ("10:08 갱신", "Updated 10:08"). If the whole text does not fit, first narrow the buttons as above, then drop the word and show the time alone ("10:08"). Neither is ever cut off, and the accessibility label always keeps the word. The word means when the app last fetched, so do not use one that claims the data itself is from that time ("as of", "기준").
+- The two icons take the primary text color and the update time the secondary text color, so what can be tapped stands out from what is only information. The time may take the warning color when the data is stale.
+- The update time is 12 sp, the word in the same size as the digits.
+- Where the buttons and the time go, and their order, are each app's own choice.
 
 ## Slop signs
 
 Accessibility
-- `must-fix` Touch targets under 44 pt (iOS) or 48 dp (Android) — Instead: grow the tappable area to the minimum, even if the icon stays small.
+- `must-fix` Touch targets under 44 pt (iOS) or 48 dp (Android) — Instead: grow the tappable area to the minimum, even if the icon stays small. Buttons on an Android widget may be 36 dp wide at 48 dp high when the row has no room.
 - `must-fix` Text in fixed sizes that ignore Dynamic Type or `sp` scaling, or layouts that clip at large text — Instead: system text styles that scale, and layouts that wrap.
 - `must-fix` Icon buttons and images with no accessibility label, so VoiceOver or TalkBack read nothing useful — Instead: a label that says what the control does.
 - `must-fix` Content under the notch, status bar, home indicator or keyboard — Instead: honor the safe areas and keyboard insets.
@@ -58,6 +65,7 @@ Web or wrong-platform habits
    - If you can run a simulator or emulator, capture from it (Xcode's simulator, the Android emulator, or the framework's test screenshot tooling).
    - If you cannot, ask the user for those screenshots, and judge the rest from the code.
 2. Contrast for each text color on its background with `python scripts/contrast.py "<text>" "<background>"`, in both appearances. Check a widget with adjustable transparency at 0%, and report that higher settings were not verified.
+   - Look at a widget on a real phone at its narrowest size: the update time is whole, the two icons are easy to make out, and each button is easy to hit.
 3. Large text: the largest accessibility text size (iOS) or font scale 200% (Android); nothing clips or overlaps.
 4. Screen reader: every control has a label and the reading order makes sense (VoiceOver, TalkBack), as far as you can check from the code or the user's run.
 5. Walk the Slop signs above and in slop-signs.md against the screenshots and the code.
