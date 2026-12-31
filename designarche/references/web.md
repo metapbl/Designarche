@@ -30,6 +30,17 @@ Motion
 - Animate only `transform` and `opacity`; never `transition: all`, never width, height, top or left.
 - Every animation has a `prefers-reduced-motion: reduce` fallback, and content is visible with scripting off or before scripts run.
 
+Scripts
+- The framework, or none, is the project's choice. Judge what the page does, and do not add a library for something the browser already has (`dialog`, `details`, form validation).
+- A part that can fail to load (a map, a chart, a video, anything from another site) fails alone: the rest of the page still loads and works. In its place, say in words what is missing and offer a retry. A page that is nothing without that part shows the same message instead of a blank screen, and a `noscript` line if it needs scripting.
+- Redrawing keeps the user's place: focus returns to the same control, and scroll position and half-typed text stay. Opening a panel moves focus into it; closing it returns focus to the control that opened it.
+- Messages that appear without a page load are announced: a `role="status"` element for results, `role="alert"` for errors, already on the page before the text goes in.
+- Whatever can be picked on a map, chart or canvas can also be picked from a list or a search with the keyboard.
+- Say "saved" only after the server confirms it. When saving fails, say so, keep what was typed and offer a retry. A delete can be undone, or asks first.
+- What the user picked (an item, a tab, a filter) goes in the URL when someone would want to share or reload it. An address that matches nothing says so.
+- Enter that confirms Korean, Japanese or Chinese input does not submit: check `isComposing`.
+- Movement started by a script (smooth scrolling, map moves) follows reduced motion too.
+
 ## Slop signs
 
 Accessibility and robustness
@@ -38,6 +49,11 @@ Accessibility and robustness
 - `must-fix` Content hidden until a script or an entrance animation runs — Instead: content visible by default; animation only enhances.
 - `must-fix` Animations with no reduced-motion fallback — Instead: a `prefers-reduced-motion: reduce` rule that removes or shortens them.
 - `must-fix` The page scrolls sideways on a phone — Instead: fluid widths, wrapping, `overflow-x: clip`, no `100vw` widths.
+- `must-fix` The page goes blank, or loses its own content, when a map, chart or other outside script does not load — Instead: that part fails alone, with a message and a retry.
+- `must-fix` Keyboard focus drops to the top of the page after a press redraws the list — Instead: put focus back on the same control.
+- `must-fix` Something that opens or selects only on a mouse click (a card, a map marker) — Instead: a real button in it, or the same choice in a list.
+- `must-fix` "Saved" shown before the server answered, or a failed save that says nothing — Instead: report the real result and keep the input.
+- `should-fix` Pop-up messages that a screen reader never hears — Instead: put them in a `role="status"` or `role="alert"` element.
 
 Web-specific slop
 - `should-fix` `transition: all`, or animating width, height, top or left — Instead: transition named properties; move with `transform`.
@@ -61,5 +77,6 @@ Web-specific slop
 3. Keyboard pass: Tab through the page; every control is reachable, its focus is visible, and Enter/Space work. Esc closes dialogs and menus.
 4. Reduced motion: with reduced motion on, nothing important moves or is hidden. If your tool cannot emulate the setting, review the `prefers-reduced-motion` rules and the animated properties in the code, and say it was reviewed, not run.
 5. At 360 px nothing scrolls sideways; at 1920 px the content stays capped.
-6. Walk the Slop signs above and in slop-signs.md against the screenshots and the code.
-7. Optional automated checks: an axe-based accessibility scan or a Lighthouse accessibility audit, if the project already has them. Report which ran.
+6. Break it on purpose: block each outside script and the data request once, and confirm the message, the retry and that the rest still works. Press a button that redraws a list with the keyboard and confirm focus is still on it.
+7. Walk the Slop signs above and in slop-signs.md against the screenshots and the code.
+8. Optional automated checks: an axe-based accessibility scan or a Lighthouse accessibility audit, if the project already has them. Report which ran.
